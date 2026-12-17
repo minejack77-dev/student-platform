@@ -36,3 +36,9 @@
   .has-sidebar .app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   .brand-subtitle { display: none; }
 }
+
+/* Event-only mobile layout; existing portal screens keep their spacing. */
+.winter-shell .workspace-body { background: #f8f6ef; min-height: 100dvh; }
+.winter-shell .app-main { padding-top: 24px; }
+@media (max-width: 800px) { .winter-shell .topbar-inner { min-height: 49px; padding: 3px 12px; } .winter-shell .account-trigger { min-height: 40px; } .winter-shell .app-main { padding: 9px 12px calc(75px + env(safe-area-inset-bottom)); } }
+@media (max-width: 800px) and (max-height:700px) { .winter-shell .topbar-inner{min-height:43px;padding:1px 10px} .winter-shell .account-trigger{min-height:39px} .winter-shell .app-main {padding-top:6px;padding-bottom:calc(69px + env(safe-area-inset-bottom));} }

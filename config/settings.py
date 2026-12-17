@@ -188,6 +188,7 @@ CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    "activate-winter-events": {"task": "learning.tasks.activate_winter_events", "schedule": 60.0},
     "send-push-notifications-morning": {
         "task": "learning.tasks.send_push_notifications",
         # UTC+5: 04:00 UTC = 09:00 Asia/Yekaterinburg

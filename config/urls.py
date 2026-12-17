@@ -77,7 +77,7 @@ router.register(
 )
 router.register(r"answer", learning_views.AnswerViewSet, basename="answer")
 
-urlpatterns = [path("admin/", admin.site.urls), path("api/", include(router.urls))]
+urlpatterns = [path("admin/", admin.site.urls), path("api/winter/", include("learning.event_urls")), path("api/", include(router.urls))]
 urlpatterns += [path(settings.MEDIA_URL.strip("/") + "/<path:path>", PrivateMediaView.as_view(), name="private-media")]
 
 urlpatterns += [

@@ -68,7 +68,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'has-sidebar': isAuthenticated }">
+  <div class="app-shell" :class="{ 'has-sidebar': isAuthenticated, 'winter-shell': route.name === 'student-event' }">
     <a class="skip-link" href="#workspace-main">{{ t('workstation.skip') }}</a>
     <AppSidebar v-if="isAuthenticated" :items="navigationItems" :active-key="activeKey" :role-label="roleLabel" />
     <div class="workspace-body">

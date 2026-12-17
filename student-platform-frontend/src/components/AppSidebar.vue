@@ -8,6 +8,7 @@ defineProps({
 });
 const { t } = useI18n();
 const paths = {
+  event: "M12 2l-5 7h3l-5 6h4l-4 5h14l-4-5h4l-5-6h3l-5-7ZM12 20v2",
   groups: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   materials: "M4 4h6a2 2 0 0 1 2 2v15a3 3 0 0 0-3-3H4V4ZM20 4h-6a2 2 0 0 0-2 2v15a3 3 0 0 1 3-3h5V4Z",
   results: "M4 20h16M7 16v-5M12 16V4M17 16V8",
