@@ -489,7 +489,6 @@ onBeforeUnmount(() => {
       <div class="panel-header">
         <div class="column-head panel-head">
           <h2 class="section-title">{{ t("common.subject") }}</h2>
-          <span class="pill">{{ t("groupDetails.subjectBadge") }}</span>
         </div>
       </div>
 
@@ -707,7 +706,6 @@ onBeforeUnmount(() => {
       <div class="panel-header">
         <div class="column-head panel-head">
           <h2 class="section-title">{{ t("groupDetails.addNewStudent") }}</h2>
-          <span class="pill">{{ t("groupDetails.liveSearch") }}</span>
         </div>
       </div>
 

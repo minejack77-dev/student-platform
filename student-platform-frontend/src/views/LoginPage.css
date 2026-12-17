@@ -1,104 +1,31 @@
 .login-shell {
-  align-items: center;
-  display: flex;
-  min-height: calc(100vh - 160px);
-  justify-content: center;
-}
-
-.login-grid {
   display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(280px, 420px) minmax(320px, 440px);
-  max-width: 920px;
-  width: 100%;
+  place-items: start center;
+  padding: clamp(24px, 8vh, 80px) 0;
 }
-
-.login-aside,
 .login-card {
+  width: min(100%, 440px);
   padding: 32px;
 }
-
-.login-aside {
-  background: var(--surface-strong);
-}
-
-.login-title {
-  font-size: 28px;
-  line-height: 1.2;
-  margin: 18px 0 16px;
-}
-
-.login-copy {
-  color: var(--ink-soft);
-  font-size: 1.02rem;
-  line-height: 1.7;
-  margin: 0;
-  max-width: 54ch;
-}
-
-.field-wrap span,
-.login-card-head h2 {
-  display: block;
-}
-
-.login-card-head p {
-  color: var(--ink-soft);
-  display: block;
-  margin-top: 6px;
-}
-
-.login-card-head h2 {
-  font-size: 22px;
+.login-card-head h1 {
+  font-size: 30px;
   margin: 0 0 8px;
+  font-weight: 600;
 }
-
 .login-card-head p {
-  line-height: 1.6;
+  color: var(--ink-soft);
   margin: 0;
 }
-
 .login-form {
   display: grid;
   gap: 16px;
   margin-top: 24px;
 }
-
-.field-wrap {
-  display: grid;
-  gap: 8px;
-}
-
-.field-wrap span {
-  font-size: 0.95rem;
-}
-
-.login-btn {
-  min-height: 48px;
-}
-
-@media (max-width: 900px) {
-  .login-shell {
-    min-height: auto;
-  }
-
-  .login-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .login-aside,
-  .login-card {
-    padding: 24px;
-  }
-
-  .login-title {
-    max-width: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .login-grid { gap: 16px; }
-  .login-aside { padding: 0; border: 0; background: transparent; }
-  .login-aside .pill { display: none; }
-  .login-title { margin: 0 0 8px; }
-  .login-card { padding: 20px; }
+.login-form .field-wrap { gap: 8px; }
+.login-form .btn-link { justify-self: start; padding-inline: 0; margin-top: -8px; }
+.login-btn { min-height: 44px; }
+.login-card details p { color: var(--ink-soft); margin-bottom: 0; }
+@media (max-width: 640px) {
+  .login-shell { padding: 16px 0; }
+  .login-card { padding: 24px 20px; }
 }

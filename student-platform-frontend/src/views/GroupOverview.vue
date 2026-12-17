@@ -26,7 +26,6 @@ const editedDate = ref("");
 
 const WEEK_LENGTH = 7;
 const DAY_NAME_FORMAT = { weekday: "short" };
-const DAY_NUMBER_FORMAT = { day: "numeric" };
 const MONTH_DAY_FORMAT = { month: "short", day: "numeric" };
 const MONTH_RANGE_FORMAT = { month: "long", year: "numeric" };
 const FULL_DATE_FORMAT = { weekday: "long", month: "long", day: "numeric" };
@@ -490,7 +489,6 @@ const isWeekend = (value) => {
   return day === 0 || day === 6;
 };
 const formatDayName = (value) => formatWithLocale(parseISODate(value), DAY_NAME_FORMAT);
-const formatDayNumber = (value) => formatWithLocale(parseISODate(value), DAY_NUMBER_FORMAT);
 const formatMonthDay = (value) => formatWithLocale(parseISODate(value), MONTH_DAY_FORMAT);
 const getStudentResults = (studentId) => rankingByStudentId.value[studentId]?.today_results ?? [];
 const formatMemberRank = (rank) =>
@@ -547,18 +545,11 @@ onActivated(async () => {
     </section>
 
     <section v-if="!resultsTab && !summaryTab" id="group-schedule" class="surface-card schedule-panel">
-      <div class="panel-header">
+      <div class="schedule-header">
         <div class="column-head panel-head">
           <h2 class="section-title">{{ t("groupOverview.schedule") }}</h2>
           <span v-if="!calendarLoading && !calendarError" class="pill">{{ t("common.tasksScheduled", { count: calendarAssignedCount }) }}</span>
         </div>
-      </div>
-
-      <div class="schedule-header">
-        <p class="assignment-hint schedule-hint">
-          {{ t("groupOverview.assignmentHint") }}
-        </p>
-
         <div class="calendar-toolbar">
           <button class="btn btn-outline-primary btn-sm" type="button" @click="shiftCalendarWeek(-1)">
             {{ t("common.previousWeek") }}
@@ -618,16 +609,15 @@ onActivated(async () => {
         >
           <div class="schedule-day-top">
             <div>
-              <div class="schedule-day-name">{{ formatDayName(day.date) }}</div>
+              <div class="schedule-day-name">{{ isToday(day.date) ? t('ux.today') + ' · ' : '' }}{{ formatDayName(day.date) }}</div>
               <div class="schedule-day-date">{{ formatMonthDay(day.date) }}</div>
             </div>
-            <div class="schedule-day-number">{{ formatDayNumber(day.date) }}</div>
           </div>
 
           <div v-if="editedDate !== day.date" class="schedule-summary-list">
             <p v-for="item in day.items" :key="item.clientKey">{{ item.task_title || t('ux.noAssignment') }}</p>
           </div>
-          <button class="btn btn-outline-primary btn-sm schedule-edit-toggle" type="button" :aria-expanded="editedDate === day.date" @click="editedDate = editedDate === day.date ? '' : day.date">{{ t(editedDate === day.date ? 'ux.closeEdit' : 'ux.editDay') }}</button>
+          <button class="btn btn-outline-primary btn-sm schedule-edit-toggle" type="button" :aria-expanded="editedDate === day.date" @click="editedDate = editedDate === day.date ? '' : day.date">{{ t(editedDate === day.date ? 'ux.closeEdit' : day.items.some(item => item.task) ? 'ux.editDay' : 'workstation.group.assign') }}</button>
           <div v-if="editedDate === day.date" class="schedule-task-list">
             <article
               v-for="item in day.items"
@@ -737,7 +727,6 @@ onActivated(async () => {
         </div>
       </div>
 
-      <p class="helper-copy">{{ t('workstation.group.resultsHint') }}</p>
       <div class="group-result-filters">
         <label class="field-wrap">{{ t('workstation.group.search') }}<input v-model="resultSearch" type="search" class="form-control" /></label>
         <label class="field-wrap">{{ t('workstation.group.sort') }}<select v-model="resultSort" class="form-select"><option value="name">{{ t('workstation.group.name') }}</option><option value="rank">{{ t('workstation.group.rank') }}</option></select></label>

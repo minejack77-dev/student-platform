@@ -592,11 +592,15 @@ onBeforeUnmount(() => {
     <section v-else-if="!loadError && !reviewMode" class="surface-card question-panel">
       <nav class="question-navigation" :aria-label="t('ux.questionsNav')">
         <button v-for="(question, index) in questionList" :key="question.id" class="btn btn-outline-primary"
-          :class="{ active: index === activeQuestionIndex, 'border-danger': ['error', 'draft'].includes(saveStateByQuestion[question.id]) }"
+          :class="{ active: index === activeQuestionIndex, answered: isAnswered(question), error: ['error', 'draft'].includes(saveStateByQuestion[question.id]) }"
           :aria-current="index === activeQuestionIndex ? 'step' : undefined"
+          :title="questionStatus(question)"
           :aria-label="`${index + 1}: ${questionStatus(question)}`" @click="activeQuestionIndex = index">
-          {{ index + 1 }} · {{ questionStatus(question) }}
+          {{ index + 1 }}
+          <span v-if="['error', 'draft'].includes(saveStateByQuestion[question.id])" aria-hidden="true">!</span>
+          <span v-else-if="isAnswered(question)" aria-hidden="true">✓</span>
         </button>
+        <span class="question-nav-summary">{{ t('ux.answeredCount', { answered: answeredCount, total: totalQuestions }) }}</span>
       </nav>
       <div class="panel-head">
         <div class="pill">
@@ -694,18 +698,20 @@ onBeforeUnmount(() => {
           class="btn btn-outline-primary"
           type="button"
           :disabled="isFirstQuestion"
+          :aria-label="t('attemptDetail.previousQuestion')"
           @click="previousQuestion"
         >
-          {{ t("attemptDetail.previousQuestion") }}
+          {{ t("attemptDetail.previous") }}
         </button>
 
         <button
           class="btn btn-outline-primary"
           type="button"
           :disabled="isLastQuestion"
+          :aria-label="t('attemptDetail.nextQuestion')"
           @click="nextQuestion"
         >
-          {{ t("attemptDetail.nextQuestion") }}
+          {{ t("attemptDetail.next") }}
         </button>
 
         <button

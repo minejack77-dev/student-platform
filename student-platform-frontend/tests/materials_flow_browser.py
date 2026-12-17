@@ -111,12 +111,12 @@ def check_materials_flow(page, base, subject_id, group_id, checks, artifacts):
     for width in (320, 390, 768, 1440):
         capture('assign', width)
     page.route(f'**/api/task/{task_id}/assign/', lambda route: route.fulfill(status=503, json={'detail': 'Temporary assignment error'}))
-    page.get_by_role('button', name='Подтвердить назначение').click()
+    page.get_by_role('button', name='Назначить тест').click()
     expect(page.locator('.assignment-panel [role="alert"]')).to_be_visible()
     expect(page.get_by_role('heading', name='Тест назначен', exact=True)).to_have_count(0)
     page.unroute(f'**/api/task/{task_id}/assign/')
     with page.expect_response(lambda r: '/assign/' in r.url and r.request.method == 'POST') as response:
-        page.get_by_role('button', name='Подтвердить назначение').click()
+        page.get_by_role('button', name='Назначить тест').click()
     assert response.value.status == 201, response.value.text()
     expect(page.get_by_role('heading', name='Тест назначен', exact=True)).to_be_visible()
     page.get_by_role('link', name='Открыть расписание', exact=True).click()
@@ -148,7 +148,7 @@ def check_materials_flow(page, base, subject_id, group_id, checks, artifacts):
     expect(page.locator('.flow-heading h1')).to_contain_text('Pagination')
     page.locator('.page-breadcrumbs a').first.click()
     expect(search).to_have_value('Pagination')
-    expect(page.get_by_role('combobox', name='Предмет', exact=True)).to_have_value(str(subject_id))
+    expect(page.get_by_role('combobox', name='Дисциплина', exact=True)).to_have_value(str(subject_id))
     expect(page.locator('.material-pagination')).to_contain_text('Страница 2')
     expect(page.locator('.material-test-link')).to_have_count(2)
     checks.append('update:breadcrumb-restores-search-subject-page')

@@ -75,14 +75,14 @@ const handleLogout = async () => {
     <header class="topbar">
       <div class="topbar-inner">
         <router-link v-if="!isAuthenticated" class="brand-link" to="/">
-          <div class="brand-glyph">УП</div>
+          <div class="brand-glyph" aria-hidden="true">{{ t("app.brandMark") }}</div>
           <div>
             <div class="brand-title">{{ t("app.brandTitle") }}</div>
             <div class="brand-subtitle">{{ t("app.brandSubtitle") }}</div>
           </div>
         </router-link>
 
-        <span v-else class="workspace-label">{{ t('app.brandTitle') }}<span>{{ roleLabel }}</span></span>
+        <span v-else class="workspace-label">{{ t('app.brandTitle') }}</span>
         <div ref="accountMenu" class="account-menu">
           <button v-if="isAuthenticated" ref="accountButton" class="account-trigger" type="button" :aria-label="t('workstation.account', { name: user?.username })" :aria-expanded="accountOpen" aria-controls="account-controls" @click="accountOpen = !accountOpen">
             <span class="account-avatar" aria-hidden="true">{{ user?.username?.slice(0, 1).toUpperCase() }}</span>

@@ -13,7 +13,6 @@ import { useLocaleFormatting } from "@/composables/useLocaleFormatting";
 const WEEK_LENGTH = 7;
 
 const DAY_NAME_FORMAT = { weekday: "short" };
-const DAY_NUMBER_FORMAT = { day: "numeric" };
 const MONTH_DAY_FORMAT = { month: "short", day: "numeric" };
 const RESULT_DATE_FORMAT = { month: "short", day: "numeric", year: "numeric" };
 const MONTH_RANGE_FORMAT = { month: "long", year: "numeric" };
@@ -378,7 +377,6 @@ const isWeekend = (value) => {
   return day === 0 || day === 6;
 };
 const formatDayName = (value) => formatWithLocale(parseISODate(value), DAY_NAME_FORMAT);
-const formatDayNumber = (value) => formatWithLocale(parseISODate(value), DAY_NUMBER_FORMAT);
 const formatMonthDay = (value) => formatWithLocale(parseISODate(value), MONTH_DAY_FORMAT);
 const formatResultDate = (value) => {
   const date = parseISODate(value);
@@ -449,9 +447,7 @@ onMounted(async () => {
     <header class="workspace-heading">
       <div>
         <h1>{{ t(`workstation.nav.${section}`) }}</h1>
-        <p>{{ t(`workstation.description.${section === 'results' ? 'studentResults' : section}`) }}</p>
       </div>
-      <router-link v-if="section === 'assignments'" class="btn btn-link" :to="{ name: 'student-home', query: { view: 'schedule' } }">{{ t('workstation.nav.schedule') }}</router-link>
     </header>
 
     <ConfirmDialog v-if="pendingTask" :title="pendingTask.task_title || t('ux.startTitle')"
@@ -465,7 +461,11 @@ onMounted(async () => {
       <template v-else>
         <p v-if="!todayTasks.length">{{ t('ux.noToday') }}</p>
         <article v-for="task in todayTasks" :key="task.schedule_entry_id" class="today-task-item">
-          <div class="today-task-copy"><h3 class="day-task-title">{{ task.task_title }}</h3><p class="day-task-meta">{{ task.subject_name }}</p></div><span class="entity-chip" :class="`chip-${getTaskState(task, task.date)}`">{{ getTaskStateLabel(task, task.date) }}</span>
+          <div class="today-task-copy">
+            <h3 class="day-task-title">{{ task.task_title }}</h3>
+            <p class="day-task-meta">{{ task.subject_name }}</p>
+            <span v-if="getTaskState(task, task.date) !== 'available'" class="entity-chip" :class="`chip-${getTaskState(task, task.date)}`">{{ getTaskStateLabel(task, task.date) }}</span>
+          </div>
           <button class="btn btn-primary" :disabled="!!startingTaskKey || !canStartOrContinueTask(task, task.date)" @click="startTask(task)">{{ getTaskButtonLabel(task, task.date) }}</button>
         </article>
       </template>
@@ -523,10 +523,9 @@ onMounted(async () => {
         >
           <div class="schedule-day-top">
             <div>
-              <div class="schedule-day-name">{{ formatDayName(day.date) }}</div>
+              <div class="schedule-day-name">{{ isToday(day.date) ? t('ux.today') + ' · ' : '' }}{{ formatDayName(day.date) }}</div>
               <div class="schedule-day-date">{{ formatMonthDay(day.date) }}</div>
             </div>
-            <div class="schedule-day-number">{{ formatDayNumber(day.date) }}</div>
           </div>
 
           <div class="schedule-day-body">
@@ -577,7 +576,7 @@ onMounted(async () => {
       <div class="column-head recent-results-head">
         <div>
           <h2 class="section-title">{{ t("ux.history") }}</h2>
-          <p class="section-subtitle">{{ t("ux.historyDescription") }}</p>
+
         </div>
         <span v-if="!statsLoading && !statsError" class="pill">{{ t("common.shownCount", { count: recentResultItems.length }) }}</span>
       </div>

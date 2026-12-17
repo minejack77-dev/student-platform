@@ -65,12 +65,8 @@
         "displayName": "Фокус навигации"
       },
       "pill-bg": {
-        "role": "primary",
+        "role": "neutral",
         "displayName": "Подложка метки"
-      },
-      "pill-line": {
-        "role": "primary",
-        "displayName": "Контур метки"
       },
       "outline-line": {
         "role": "primary",
@@ -96,7 +92,7 @@
       },
       "body": {
         "displayName": "Основной текст",
-        "purpose": "Основной текст и desktop-поля."
+        "purpose": "Основной текст; поля используют собственный размер."
       },
       "button": {
         "displayName": "Действие",
@@ -362,7 +358,7 @@
       "refersTo": "input",
       "description": "Подписанное поле с акцентной границей и кольцом фокуса.",
       "html": "<label class=\"ds-field\">Название группы<input class=\"ds-input\" type=\"text\" placeholder=\"Введите название\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;color:var(--ink-soft,#606b7a);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:13px;font-weight:700}.ds-input{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;font-weight:400;line-height:1.5;padding:.55rem .75rem;border:1px solid var(--input-line,#929eaf);border-radius:var(--radius-md,8px);background:var(--surface,#fff);color:var(--ink,#202a38);transition:border-color .15s ease-in-out,box-shadow .15s ease-in-out}.ds-input:focus,.ds-input:focus-visible{outline:0;border-color:var(--brand-blue,#315dcc);box-shadow:0 0 0 3px #315dcc26}@media(max-width:640px){.ds-input{font-size:16px}}@media(prefers-reduced-motion:reduce){.ds-primary,.ds-outline,.ds-input{transition-duration:.01ms!important}}"
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;color:var(--ink-soft,#515e6e);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:13px;font-weight:700}.ds-input{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;font-weight:400;line-height:1.5;padding:.55rem .75rem;border:1px solid var(--input-line,#929eaf);border-radius:var(--radius-md,8px);background:var(--surface,#fff);color:var(--ink,#1c2633);transition:border-color .15s ease-in-out,box-shadow .15s ease-in-out}.ds-input:focus,.ds-input:focus-visible{outline:0;border-color:var(--brand-blue,#315dcc);box-shadow:0 0 0 3px #315dcc26}@media(max-width:640px){.ds-input{font-size:16px}}@media(prefers-reduced-motion:reduce){.ds-primary,.ds-outline,.ds-input{transition-duration:.01ms!important}}"
     },
     {
       "name": "Workspace Navigation",
@@ -370,7 +366,7 @@
       "refersTo": "navigation",
       "description": "Светлая навигация; в приложении мобильная панель закреплена снизу, в автономном примере показана без fixed.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Разделы\"><a class=\"ds-nav-link\" href=\"#groups\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z\"/></svg>Группы</a><a class=\"ds-nav-link\" href=\"#materials\">Материалы</a></nav>",
-      "css": ".ds-nav{display:flex;flex-direction:column;gap:5px;background:var(--nav-bg,#f0f2f5);padding:28px 16px 24px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-nav-link{display:flex;align-items:center;gap:11px;padding:12px;min-height:46px;border-radius:8px;color:#536073;text-decoration:none;font-size:14px;line-height:1.4}.ds-nav-link svg{width:19px;height:19px;flex-shrink:0}.ds-nav-link:hover{background:#e7ebf1;color:var(--brand-blue-strong,#244aa7)}.ds-nav-link[aria-current=page]{background:var(--nav-active,#e2eafb);color:var(--brand-blue-strong,#244aa7);font-weight:600}.ds-nav-link:focus-visible{outline:3px solid #315dcc;outline-offset:2px}@media(max-width:800px){.ds-nav{flex-direction:row;gap:3px;padding:6px;background:#fff;border-top:1px solid var(--line,#e0e4ea)}.ds-nav-link{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;padding:8px 2px;gap:5px;font-size:11px;min-height:56px;text-align:center}.ds-nav-link svg{width:20px;height:20px}}"
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;background:var(--nav-bg,#f3f5f8);padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:8px;color:#4b586a;text-decoration:none;font-size:15px;line-height:1.4}.ds-nav-link svg{width:18px;height:18px;flex-shrink:0}.ds-nav-link:hover{background:#e7ebf1;color:var(--brand-blue-strong,#244aa7)}.ds-nav-link[aria-current=page]{background:var(--nav-active,#e2eafb);color:var(--brand-blue-strong,#244aa7);font-weight:600;box-shadow:inset 3px 0 #315dcc}.ds-nav-link:focus-visible{outline:3px solid #315dcc;outline-offset:2px}@media(max-width:800px){.ds-nav{flex-direction:row;gap:3px;padding:6px;background:#fff;border-top:1px solid var(--line,#e0e4ea)}.ds-nav-link{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;padding:8px 2px;gap:5px;font-size:11px;min-height:56px;text-align:center}.ds-nav-link svg{width:20px;height:20px}}"
     },
     {
       "name": "Pill",
@@ -378,7 +374,7 @@
       "refersTo": "pill",
       "description": "Неинтерактивная текстовая метка; состояния кнопки ей не добавлены.",
       "html": "<span class=\"ds-pill\">Найдено: 4</span>",
-      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;background:#edf2fd;border:1px solid #cdd9f3;border-radius:5px;color:var(--brand-blue-strong,#244aa7);padding:4px 8px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:12px;font-weight:600;line-height:1.5}"
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;background:#f5f7fa;border:0;border-radius:4px;color:var(--ink-soft,#515e6e);padding:4px 8px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:13px;font-weight:500;line-height:1.5}"
     },
     {
       "name": "Section Panel",
@@ -386,7 +382,7 @@
       "refersTo": "panel",
       "description": "Плоская панель главной страницы с заголовком и содержимым.",
       "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Группы</h2><p class=\"ds-panel-copy\">Выберите группу для работы с заданиями.</p></section>",
-      "css": ".ds-panel{background:var(--surface,#fff);color:var(--ink,#202a38);border:1px solid var(--line,#e0e4ea);border-radius:var(--radius-lg,12px);padding:28px;box-shadow:var(--shadow-2,none);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;line-height:1.5}.ds-panel-title{font-size:18px;font-weight:650;line-height:1.2;letter-spacing:-.02em;margin:0 0 16px}.ds-panel-copy{color:var(--ink-soft,#606b7a);margin:0}@media(max-width:640px){.ds-panel{padding:16px}}"
+      "css": ".ds-panel{background:var(--surface,#fff);color:var(--ink,#1c2633);border:1px solid var(--line,#e0e4ea);border-radius:var(--radius-lg,12px);padding:24px;box-shadow:var(--shadow-2,none);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:15px;line-height:1.5}.ds-panel-title{font-size:18px;font-weight:600;line-height:1.2;letter-spacing:normal;margin:0 0 16px}.ds-panel-copy{color:var(--ink-soft,#515e6e);margin:0}@media(max-width:640px){.ds-panel{padding:16px}}"
     },
     {
       "name": "Page Tabs",
@@ -394,7 +390,7 @@
       "refersTo": "page-tabs",
       "description": "Внутренняя навигация с подчёркиванием выбранного раздела.",
       "html": "<nav class=\"ds-tabs\" aria-label=\"Разделы страницы\"><a class=\"ds-tab\" href=\"#overview\" aria-current=\"page\">Обзор</a><a class=\"ds-tab\" href=\"#results\">Результаты</a></nav>",
-      "css": ".ds-tabs{display:flex;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--line,#e0e4ea);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-tab{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 0;border-bottom:2px solid transparent;color:var(--ink-soft,#606b7a);font-size:14px;font-weight:600;line-height:1.5;text-decoration:none}.ds-tab:hover{color:var(--brand-blue-strong,#244aa7)}.ds-tab[aria-current=page]{color:var(--brand-blue-strong,#244aa7);border-bottom-color:var(--brand-blue,#315dcc)}.ds-tab:focus-visible{outline:3px solid var(--brand-blue,#315dcc);outline-offset:3px}"
+      "css": ".ds-tabs{display:flex;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--line,#e0e4ea);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-tab{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 0;border-bottom:2px solid transparent;color:var(--ink-soft,#515e6e);font-size:14px;font-weight:600;line-height:1.5;text-decoration:none}.ds-tab:hover{color:var(--brand-blue-strong,#244aa7)}.ds-tab[aria-current=page]{color:var(--brand-blue-strong,#244aa7);border-bottom-color:var(--brand-blue,#315dcc)}.ds-tab:focus-visible{outline:3px solid var(--brand-blue,#315dcc);outline-offset:3px}"
     },
     {
       "name": "Teacher Entity Row",
@@ -402,7 +398,7 @@
       "refersTo": "entity-row",
       "description": "Название, контекст и действие компактной строки; демонстрационный текст не является данными продукта.",
       "html": "<article class=\"ds-row\"><h3 class=\"ds-row-title\">Учебная группа</h3><p class=\"ds-row-copy\">Описание группы</p><span class=\"ds-row-subject\">Математика</span><span class=\"ds-row-meta\">Обновлено сегодня</span><a class=\"ds-row-action\" href=\"#group\">Открыть</a></article>",
-      "css": ".ds-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;grid-template-areas:\"name subject actions\" \"description updated actions\";gap:5px 24px;align-items:center;border-top:1px solid var(--line,#e0e4ea);padding:18px 0;color:var(--ink,#202a38);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;line-height:1.5}.ds-row-title{grid-area:name;font-size:16px;font-weight:650;line-height:1.2;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}.ds-row-copy{grid-area:description;margin:0;color:var(--ink-soft,#606b7a);overflow-wrap:anywhere}.ds-row-subject{grid-area:subject;overflow-wrap:anywhere}.ds-row-meta{grid-area:updated;font-size:12px;color:var(--ink-soft,#606b7a)}.ds-row-action{grid-area:actions;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;min-height:40px;border:1px solid transparent;border-radius:8px;background:var(--surface-muted,#f5f7fa);color:var(--brand-blue-strong,#244aa7);font-size:13px;font-weight:600;text-decoration:none}.ds-row-action:hover{background:#edf2fc}.ds-row-action:focus-visible{outline:3px solid var(--brand-blue,#315dcc);outline-offset:3px}@media(max-width:1150px){.ds-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:\"name actions\" \"description actions\" \"subject actions\" \"updated actions\";gap:5px 16px}}@media(max-width:640px){.ds-row{grid-template-columns:minmax(0,1fr);grid-template-areas:\"name\" \"description\" \"subject\" \"updated\" \"actions\";gap:8px}.ds-row-action{min-height:44px}}"
+      "css": ".ds-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;grid-template-areas:\"name subject actions\" \"description updated actions\";gap:5px 24px;align-items:center;border-top:1px solid var(--line,#e0e4ea);padding:18px 0;color:var(--ink,#1c2633);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;line-height:1.5}.ds-row-title{grid-area:name;font-size:16px;font-weight:600;line-height:1.2;letter-spacing:normal;margin:0;overflow-wrap:anywhere}.ds-row-copy{grid-area:description;margin:0;color:var(--ink-soft,#515e6e);overflow-wrap:anywhere}.ds-row-subject{grid-area:subject;overflow-wrap:anywhere}.ds-row-meta{grid-area:updated;font-size:13px;color:var(--ink-soft,#515e6e)}.ds-row-action{grid-area:actions;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;min-height:40px;border:1px solid transparent;border-radius:8px;background:var(--surface-muted,#f5f7fa);color:var(--brand-blue-strong,#244aa7);font-size:13px;font-weight:600;text-decoration:none}.ds-row-action:hover{background:#edf2fc}.ds-row-action:focus-visible{outline:3px solid var(--brand-blue,#315dcc);outline-offset:3px}@media(max-width:1150px){.ds-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:\"name actions\" \"description actions\" \"subject actions\" \"updated actions\";gap:5px 16px}}@media(max-width:640px){.ds-row{grid-template-columns:minmax(0,1fr);grid-template-areas:\"name\" \"description\" \"subject\" \"updated\" \"actions\";gap:8px}.ds-row-action{min-height:44px}}"
     }
   ],
   "narrative": {

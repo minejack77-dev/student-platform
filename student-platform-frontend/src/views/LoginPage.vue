@@ -84,16 +84,9 @@ const submit = async () => {
 
 <template>
   <section class="login-shell">
-    <div class="login-grid">
-      <div class="surface-card login-aside">
-        <span class="pill">{{ t("login.badge") }}</span>
-        <h1 class="login-title">{{ t("login.title") }}</h1>
-        <p class="login-copy">{{ t("login.copy") }}</p>
-      </div>
-
-      <div class="surface-card login-card">
+    <div class="surface-card login-card">
         <div class="login-card-head">
-          <h2>{{ t("login.welcome") }}</h2>
+          <h1>{{ t("login.welcome") }}</h1>
           <p>{{ t("login.helper") }}</p>
         </div>
 
@@ -107,7 +100,6 @@ const submit = async () => {
               autocomplete="username"
               :aria-describedby="errorMessage ? 'login-error' : undefined"
               :disabled="isSubmitting"
-              :placeholder="t('login.usernamePlaceholder')"
             />
           </label>
 
@@ -120,7 +112,6 @@ const submit = async () => {
               autocomplete="current-password"
               :aria-describedby="errorMessage ? 'login-error' : undefined"
               :disabled="isSubmitting"
-              :placeholder="t('login.passwordPlaceholder')"
             />
           </label>
 
@@ -132,7 +123,6 @@ const submit = async () => {
           </button>
         </form>
         <details class="mt-3"><summary>{{ t('ux.helpLogin') }}</summary><p>{{ t('ux.helpLoginCopy') }}</p></details>
-      </div>
     </div>
   </section>
 </template>

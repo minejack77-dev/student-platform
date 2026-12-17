@@ -171,20 +171,21 @@ const removeImage = (image) => {
         </button>
       </div>
 
-      <p>{{ t("ux.chooseCorrect") }}</p>
+      <p v-if="isSingleChoice">{{ t("ux.chooseCorrectSingle") }}</p><p v-else>{{ t("ux.chooseCorrect") }}</p>
       <div class="choice-editor-list">
         <div
           v-for="(choice, index) in form.choices"
           :key="index"
           class="choice-editor-row"
         >
-          <label class="correct-choice-label">{{ t("ux.correctAnswer") }}<input
+          <label class="correct-choice-label"><input
             :type="isSingleChoice ? 'radio' : 'checkbox'"
             :name="`correct-choice-${form.id || 'new'}`"
+            :aria-label="t('ux.correctOption', { number: index + 1 })"
             :checked="choice.is_correct"
             class="form-check-input"
             @change="emit('set-choice-correct', index, $event.target.checked)"
-          /></label>
+          /><span>{{ t("ux.correctShort") }}</span></label>
           <label class="choice-field"><span>{{ t('ux.option', {number: index + 1}) }}</span><textarea
             v-model="choice.text"
             :aria-label="t('ux.option', {number: index + 1})"

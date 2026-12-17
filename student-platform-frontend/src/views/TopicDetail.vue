@@ -817,7 +817,7 @@ watch(questionForm, (form) => {
 
     <header v-if="workspace && selectedTask" class="flow-heading">
       <div><h1>{{ selectedTask.title }}</h1><p>{{ topic.subject_name }} · {{ t('materialsFlow.questions', { count: questionsCount }) }}</p><p>{{ t('materialsFlow.attempt', { count: selectedTask.questions_per_attempt, passing: selectedTask.passing_correct_answers }) }}</p></div>
-      <button v-if="activeTab !== 'assign'" class="btn btn-primary" :disabled="contextBusy" @click="activeTab = 'assign'">{{ t('materialsFlow.assign') }}</button>
+
     </header>
     <section class="surface-card task-workspace-toolbar">
     <label v-if="!workspace" class="field-wrap">{{ t('ux.chooseTask') }}<select :value="selectedTaskId" :disabled="contextBusy" @change="changeTask" class="form-select"><option v-for="task in tasks" :key="task.id" :value="String(task.id)">{{ task.title }}</option></select></label>
@@ -844,7 +844,7 @@ watch(questionForm, (form) => {
 
       <div class="task-sections">
         <div class="task-subsection current-task-section">
-          <h3 class="task-subsection-title">{{ t("topicDetail.currentTask") }}</h3>
+          <h3 v-if="!workspace" class="task-subsection-title">{{ t("topicDetail.currentTask") }}</h3>
 
           <div class="task-settings-grid">
             <div v-if="!workspace">
@@ -858,7 +858,7 @@ watch(questionForm, (form) => {
             </div>
 
             <div>
-              <label class="form-label" for="topic-field-2">{{ t("common.questions") }}</label>
+              <label class="form-label" for="topic-field-2">{{ t("topicDetail.questionsPerAttempt") }}</label>
               <input id="topic-field-2"
                 v-model.number="currentTaskForm.questions_per_attempt"
                 class="form-control"
@@ -1218,21 +1218,21 @@ watch(questionForm, (form) => {
 <style scoped src="./TopicDetail.css"></style>
 
 <style scoped>
-.flow-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin:12px 0; }
-.flow-heading h1 { font-size:30px; overflow-wrap:anywhere; }
-.flow-heading p { color:var(--ink-soft); margin:8px 0 0; }
-.flow-questions { display:grid; grid-template-columns:minmax(200px, 260px) minmax(0, 1fr); gap:24px; }
-.flow-question-list, .flow-editor { padding:24px; min-width:0; }
+.flow-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin:8px 0; }
+.flow-heading h1 { font-size:30px; font-weight:600; overflow-wrap:anywhere; }
+.flow-heading p { color:var(--ink-soft); margin:4px 0 0; }
+.flow-questions { display:grid; grid-template-columns:minmax(200px, 260px) minmax(0, 1fr); gap:20px; }
+.flow-question-list, .flow-editor { padding:20px; min-width:0; }
 .flow-question-list { align-self:start; background:transparent; border:0; padding:16px 0; }
 .flow-question-list > .btn { width:100%; }
 .question-count { color:var(--ink-soft); margin-left:6px; font-size:14px; font-weight:400; }
 .test-workspace .task-workspace-toolbar { border:0; border-radius:0; background:transparent; padding:0; }
 .test-workspace .workspace-tabs { width:100%; }
-.flow-question-list h2, .flow-editor h2 { font-size:20px; margin:0 0 20px; }
+.flow-question-list h2, .flow-editor h2 { font-size:18px; font-weight:600; margin:0 0 16px; }
 .flow-question-list ol { list-style:none; padding:0; margin:16px 0 0; }
-.flow-question-button { display:flex; gap:12px; text-align:left; width:100%; padding:16px 12px; border:0; border-radius:8px; background:transparent; color:var(--ink); transition:background-color var(--motion-fast); }
+.flow-question-button { display:flex; gap:12px; text-align:left; width:100%; padding:12px; border:0; border-radius:6px; background:transparent; color:var(--ink); transition:background-color var(--motion-fast); }
 .flow-question-button:hover { background:var(--bg-0); }
-.flow-question-button.selected { background:#edf2fd; color:#244aa7; }
+.flow-question-button.selected { background:var(--nav-active); color:var(--brand-blue-strong); box-shadow:inset 3px 0 var(--brand-blue); }
 .flow-question-button > span:last-child { min-width:0; }
 .flow-question-text { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .flow-question-button small { display:block; margin-top:6px; color:var(--ink-soft); }
@@ -1244,8 +1244,7 @@ watch(questionForm, (form) => {
   .test-workspace { gap:12px; }
   .test-workspace .flow-heading { margin:0; gap:8px; }
   .test-workspace .flow-heading h1 { font-size:22px; margin:0; }
-  .test-workspace .flow-heading p { font-size:12px; margin-top:4px; }
-  .test-workspace .flow-heading > .btn { display:none; }
+  .test-workspace .flow-heading p { font-size:13px; margin-top:4px; }
   .test-workspace .draft-notice { padding:8px 12px; gap:0 8px; font-size:12px; }
   .test-workspace .draft-notice .btn { padding:4px 0; font-size:12px; }
   .flow-editor-head { align-items:center; gap:4px 8px; margin-bottom:16px; }

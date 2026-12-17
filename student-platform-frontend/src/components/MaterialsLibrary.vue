@@ -99,23 +99,23 @@ onBeforeUnmount(() => { disposed = true; clearTimeout(timer); ++request; });
 </template>
 
 <style scoped>
-.material-library { padding: 0 28px; }
-.material-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding: 24px 0; }
+.material-library { padding: 0 24px; }
+.material-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding: 20px 0; }
 .material-filters label { display: grid; gap: 8px; font-size: 13px; font-weight: 500; min-width: 0; flex: 1 1 200px; }
 .material-filters .material-search { flex: 2 1 260px; }
 .clear-filters { font-size: 13px; }
-.library-caption { display: flex; justify-content: space-between; padding: 14px 0; color: var(--ink-soft); border-top: 1px solid var(--line); font-size: 12px; }
+.library-caption { display: flex; justify-content: space-between; padding: 14px 0; color: var(--ink-soft); border-top: 1px solid var(--line); font-size: 13px; }
 .library-state-label { margin-right: 48px; }
 .material-test-list { list-style: none; padding: 0; margin: 0; }
 .material-test-list li { border-top: 1px solid var(--line); }
-.material-test-link { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 20px; align-items: center; gap: 18px; padding: 22px 0; text-decoration: none; color: var(--ink); border-radius: 6px; transition: background-color var(--motion-fast); }
+.material-test-link { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 18px; align-items: center; gap: 16px; padding: 16px 0; text-decoration: none; color: var(--ink); border-radius: 6px; transition: background-color var(--motion-fast); }
 .material-test-link:hover { background: var(--surface-muted); }
-.test-document { display: grid; place-items: center; width: 40px; height: 44px; background: var(--surface-muted); border-radius: 8px; color: var(--ink-soft); }
-.test-document svg { width: 24px; height: 24px; }
+.test-document { display: grid; place-items: center; width: 32px; height: 36px; color: var(--ink-soft); }
+.test-document svg { width: 20px; height: 20px; }
 .test-copy { min-width: 0; }
 .material-test-title { display: block; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .test-meta { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 13px; overflow-wrap: anywhere; }
-.material-readiness { display: flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 12px; }
+.material-readiness { display: flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 13px; }
 .material-readiness.ready { color: var(--success); }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .test-arrow { width: 20px; height: 20px; color: var(--ink-soft); }
@@ -130,7 +130,7 @@ onBeforeUnmount(() => { disposed = true; clearTimeout(timer); ++request; });
 @media (max-width: 640px) {
   .material-library { padding: 0 16px; }
   .material-filters { gap: 12px; padding: 20px 0; }
-  .material-test-link { grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 10px 12px; padding: 20px 0; }
+  .material-test-link { grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 8px 12px; padding: 16px 0; }
   .test-document { width: 32px; height: 38px; align-self: start; }
   .material-readiness { grid-column: 2; grid-row: 2; }
   .test-arrow { grid-column: 3; grid-row: 1; width: 16px; }

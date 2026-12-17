@@ -7,6 +7,7 @@ All created users, groups, assignments and attempts live in a temporary database
 from datetime import timedelta
 import json
 import os
+import re
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -176,9 +177,9 @@ def run():
 
                 student_context, page = login(browser, student_user.username)
                 page.goto(base + '/student')
-                expect(page.get_by_role('heading', level=1)).to_have_text('Мои тесты')
+                expect(page.get_by_role('heading', level=1)).to_have_text('Задания')
                 expect(page.locator('.today-task-item')).to_have_count(2)
-                matrix(page, 'student', ['Мои тесты', 'Расписание', 'Результаты', 'Уведомления'])
+                matrix(page, 'student', ['Задания', 'Расписание', 'Результаты', 'Уведомления'])
                 nav(page, 'Результаты')
                 expect(page.locator('.recent-result-item')).to_have_count(1)
                 history_search = page.locator('.recent-results-head').locator('..').get_by_role('textbox')
@@ -190,7 +191,7 @@ def run():
                 nav(page, 'Расписание')
                 page.reload()
                 expect(page.get_by_role('heading', level=1)).to_have_text('Расписание')
-                nav(page, 'Мои тесты')
+                nav(page, 'Задания')
                 page.locator('.today-task-item button').first.click()
                 expect(page.get_by_role('dialog')).to_be_visible()
                 page.keyboard.press('Escape')
@@ -205,12 +206,30 @@ def run():
                 page.locator('dialog .btn-primary').click()
                 page.wait_for_url('**/attempt/*')
                 expect(page.locator('.attempt-page')).to_be_visible()
-                page.get_by_role('navigation', name='Основная навигация').get_by_role('link', name='Мои тесты', exact=True).click()
+                page.get_by_role('navigation', name='Основная навигация').get_by_role('link', name='Задания', exact=True).click()
                 expect(page.get_by_role('button', name='Продолжить', exact=True)).to_be_visible()
+                page.get_by_role('button', name='Продолжить', exact=True).click()
+                expect(page.locator('.question-navigation button[aria-current="step"]')).to_have_attribute('aria-label', '1: Без ответа')
+                page.locator('.choice-item').filter(has_text=re.compile('^Correct$')).locator('input').check()
+                expect(page.locator('.question-nav-summary')).to_have_text('Ответов: 1 из 1')
+                expect(page.locator('.question-navigation button[aria-current="step"]')).to_have_attribute('aria-label', '1: Есть ответ')
+                expect(page.locator('.save-indicator')).to_have_text('Сохранено')
+                page.get_by_role('button', name='Завершить тест', exact=True).click()
+                expect(page.get_by_role('dialog')).to_contain_text('Без ответа: 0')
+                page.get_by_role('button', name='Отправить тест', exact=True).click()
+                expect(page.locator('.attempt-result-badge')).to_contain_text('Сдано')
+                expect(page.locator('.attempt-result-badge')).to_contain_text('1 / 1')
+                checks.append('student:answer-navigation-autosave-submit-result')
                 page.locator('.account-trigger').click()
                 page.get_by_role('button', name='Выйти', exact=True).click()
                 page.wait_for_url('**/login')
                 expect(page.locator('.workspace-sidebar')).to_have_count(0)
+                expect(page.get_by_role('heading', level=1)).to_have_text('Вход')
+                expect(page.get_by_label('Логин', exact=True)).to_be_visible()
+                expect(page.get_by_label('Пароль', exact=True)).to_be_visible()
+                page.get_by_role('button', name='Показать пароль').click()
+                expect(page.get_by_label('Пароль', exact=True)).to_have_attribute('type', 'text')
+                checks.append('login:fields-and-password-toggle')
                 checks += ['teacher:form-error-announcement', 'student:history-search-clear', 'student:start-error-announcement', 'student:refresh', 'student:start-cancel-focus', 'student:start-real-attempt', 'student:continue', 'logout:guest-shell']
                 student_context.close()
                 browser.close()

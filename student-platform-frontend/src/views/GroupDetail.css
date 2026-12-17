@@ -46,19 +46,18 @@
 .schedule-summary {
   align-items: center;
   background: var(--surface);
-  border: 1px solid rgba(31, 95, 216, 0.12);
-  border-radius: calc(var(--radius-lg) + 2px);
+  border-block: 1px solid var(--line);
   display: flex;
   gap: 14px;
   justify-content: space-between;
   margin-top: 16px;
-  padding: 14px 16px;
+  padding: 12px 0;
 }
 
 .schedule-range {
   font-family: inherit;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .schedule-subject {
@@ -92,8 +91,9 @@
 }
 
 .schedule-day-card.is-today {
-  border-color: rgba(31, 95, 216, 0.34);
-  background: #f5f8ff;
+  border-color: var(--line);
+  background: #f1f5fe;
+  box-shadow: inset 3px 0 var(--brand-blue);
 }
 
 .schedule-day-top {
@@ -106,14 +106,14 @@
 
 .schedule-day-name {
   color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .schedule-day-date {
   font-family: inherit;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   margin-top: 3px;
 }
 
@@ -668,8 +668,8 @@
 
 .statistics-rank-label {
   color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .statistics-rank-trend {

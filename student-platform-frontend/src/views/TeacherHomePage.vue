@@ -199,7 +199,6 @@ const subjectsCount = computed(() => subjectList.value.length);
     <header class="workspace-heading">
       <div>
         <h1>{{ t(`workstation.nav.${section}`) }}</h1>
-        <p>{{ t(`workstation.description.${section}`) }}</p>
       </div>
       <button v-if="section === 'groups'" class="btn btn-primary" type="button" @click="isCreatingGroup = true">+ {{ t('teacherHome.addGroup') }}</button>
       <router-link v-if="section === 'materials' && !organize" class="btn btn-primary" :to="{ name: 'task-create' }">{{ t('materialsFlow.create') }}</router-link>
@@ -216,8 +215,8 @@ const subjectsCount = computed(() => subjectList.value.length);
     <section v-show="section !== 'materials'" class="surface-card section-card">
       <div class="section-head">
       <div>
-        <h2 class="section-title">{{ t(section === 'results' ? 'workstation.chooseGroup' : 'workstation.groupList') }}</h2>
-        <p v-if="!groupLoading && !groupError" class="section-subtitle">{{ t('workstation.found', { count: groupsCount }) }}</p>
+        <h2 v-if="section === 'results'" class="section-title">{{ t('workstation.chooseGroup') }}</h2>
+        <p v-if="!groupLoading && !groupError" class="section-subtitle">{{ t('common.groupsCount', { count: groupsCount }) }}</p>
       </div>
         <div class="controls-wrap">
           <div class="sort-switch">
@@ -304,9 +303,8 @@ const subjectsCount = computed(() => subjectList.value.length);
         >
           <div class="entity-header">
             <h3 class="entity-title">{{ group.name }}</h3>
-            <span class="entity-chip">{{ t("teacherHome.groupChip") }}</span>
           </div>
-          <p class="entity-text">{{ group.description || t("common.noDescription") }}</p>
+          <p v-if="group.description" class="entity-text">{{ group.description }}</p>
 
           <div v-if="group.teacher_assignment" class="assignment-chip">
             {{ group.teacher_assignment.subject_name }}
@@ -330,8 +328,7 @@ const subjectsCount = computed(() => subjectList.value.length);
     <section v-show="section === 'materials' && organize" class="surface-card section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">{{ t("common.subject") }}</h2>
-          <p v-if="!subjectLoading && !subjectError" class="section-subtitle">{{ t('workstation.found', { count: subjectsCount }) }}</p>
+          <p v-if="!subjectLoading && !subjectError" class="section-subtitle">{{ t('teacherHome.subjectsCount', { count: subjectsCount }) }}</p>
         </div>
         <div class="controls-wrap">
           <div class="sort-switch">
@@ -418,9 +415,8 @@ const subjectsCount = computed(() => subjectList.value.length);
         >
           <div class="entity-header">
             <h3 class="entity-title">{{ subject.name }}</h3>
-            <span class="entity-chip">{{ t("teacherHome.subjectChip") }}</span>
           </div>
-          <p class="entity-text">{{ subject.description || t("common.noDescription") }}</p>
+          <p v-if="subject.description" class="entity-text">{{ subject.description }}</p>
           <div class="entity-meta">{{ t("teacherHome.edited") }}: {{ formatUpdatedAt(subject.updated_at) }}</div>
           <router-link :to="{ name: 'subject-detail', params: { id: subject.id } }" class="entity-link entity-link-primary">
             {{ t("teacherHome.openSubject") }}

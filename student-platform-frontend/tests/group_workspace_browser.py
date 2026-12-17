@@ -24,7 +24,7 @@ def check_group_workspace(page, base, group_id, empty_group_id, task_id, previou
                 expect(page.locator('.group-metric').nth(1).locator('strong')).not_to_have_text('—')
             if key == 'schedule':
                 expect(page.locator('.schedule-day-card')).to_have_count(7)
-                page.locator('.schedule-day-card').first.get_by_role('button', name='Назначить / изменить').click()
+                page.locator('.schedule-day-card').first.get_by_role('button', name=re.compile('^(Назначить тест|Изменить задания)$')).click()
             if key == 'results':
                 expect(page.locator('.member-item')).to_have_count(1)
                 date_input = page.get_by_label('Дата результатов', exact=True)
@@ -84,7 +84,7 @@ def check_group_workspace(page, base, group_id, empty_group_id, task_id, previou
 
     tab('Расписание')
     empty_day = page.locator('.schedule-day-card:not(.is-assigned)').last
-    empty_day.get_by_role('button', name='Назначить / изменить').click()
+    empty_day.get_by_role('button', name='Назначить тест', exact=True).click()
     empty_day.get_by_role('combobox', name='Тема', exact=True).select_option(index=1)
     topic_draft = empty_day.get_by_role('combobox', name='Тема', exact=True).input_value()
     tab('Состав')
