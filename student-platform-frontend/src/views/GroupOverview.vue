@@ -4,6 +4,8 @@ import { computed, onActivated, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { apiError } from "@/utils/apiError";
+import { loadAssignmentOptions } from "@/utils/assignmentOptions";
+import ScrollableSelect from "@/components/ScrollableSelect.vue";
 import { Group, Task, Topic } from "@/api.js";
 import { useLocaleFormatting } from "@/composables/useLocaleFormatting";
 
@@ -134,6 +136,7 @@ const savedAssignmentWorkbook = ref("");
 const savedAssignmentWorkbookName = ref("");
 const topics = ref([]);
 const tasksByTopicId = ref({});
+const taskOptionRequests = new Map();
 
 const calendarStartDate = ref(formatISODate(startOfWeek(new Date())));
 const calendarDays = ref([]);
@@ -190,13 +193,13 @@ const loadTopicsByWorkbook = async (workbookId) => {
     return;
   }
 
-  const response = await Topic.filter({
+  const items = await loadAssignmentOptions(Topic, {
     subject: savedAssignmentSubject.value,
     workbook: workbookId,
     is_active: true,
     ordering: "title",
   });
-  topics.value = response.results ?? response;
+  topics.value = items;
   tasksByTopicId.value = {};
 };
 
@@ -206,21 +209,18 @@ const loadTasksByTopic = async (topicId) => {
   }
 
   const topicKey = String(topicId);
-  if (tasksByTopicId.value[topicKey]) {
-    return tasksByTopicId.value[topicKey];
-  }
-
-  const response = await Task.filter({
-    topic: topicKey,
-    is_active: true,
-    ordering: "title",
-  });
-  const items = response.results ?? response;
-  tasksByTopicId.value = {
-    ...tasksByTopicId.value,
-    [topicKey]: items,
-  };
-  return items;
+  if (taskOptionRequests.has(topicKey)) return taskOptionRequests.get(topicKey);
+  const request = (async () => {
+    try {
+      const items = await loadAssignmentOptions(Task, { topic: topicKey, is_active: true });
+      tasksByTopicId.value = { ...tasksByTopicId.value, [topicKey]: items };
+      return items;
+    } finally {
+      taskOptionRequests.delete(topicKey);
+    }
+  })();
+  taskOptionRequests.set(topicKey, request);
+  return request;
 };
 
 const primeCalendarTaskOptions = async () => {
@@ -233,12 +233,23 @@ const primeCalendarTaskOptions = async () => {
 };
 
 const getTasksForTopic = (topicId) => tasksByTopicId.value[String(topicId)] ?? [];
+const getTaskOptions = topicId => getTasksForTopic(topicId).map(task => ({
+  value: String(task.id),
+  label: t("ux.taskReady", { title: task.title, active: task.active_question_count, required: task.questions_per_attempt }),
+  disabled: task.active_question_count < task.questions_per_attempt,
+}));
+
+const refreshTaskOptions = async (topicId) => {
+  try {
+    await loadTasksByTopic(topicId);
+  } catch (error) {
+    calendarError.value = apiError(error, "groupOverview.calendarErrors.load");
+  }
+};
 
 const onTopicChange = async (item) => {
-  const tasksForTopic = await loadTasksByTopic(item.topicDraft);
-  if (!tasksForTopic.some((taskItem) => String(taskItem.id) === String(item.taskDraft || ""))) {
-    item.taskDraft = "";
-  }
+  item.taskDraft = "";
+  await refreshTaskOptions(item.topicDraft);
 };
 
 const loadTeacherAssignment = async () => {
@@ -643,24 +654,14 @@ onActivated(async () => {
 
               <div class="schedule-field">
                 <label class="form-label schedule-label">{{ t("common.task") }}</label>
-                <select
+                <ScrollableSelect
                   v-model="item.taskDraft"
-                  class="form-select form-select-sm schedule-select"
+                  :options="getTaskOptions(item.topicDraft)"
                   :disabled="!item.topicDraft"
-                  :aria-label="t('common.task')"
-                >
-                  <option value="">
-                    {{ item.topicDraft ? t("groupOverview.chooseTask") : t("groupOverview.chooseLessonFirst") }}
-                  </option>
-                  <option
-                    v-for="taskItem in getTasksForTopic(item.topicDraft)"
-                    :key="taskItem.id"
-                    :value="String(taskItem.id)"
-                    :disabled="taskItem.active_question_count < taskItem.questions_per_attempt"
-                  >
-                    {{ t("ux.taskReady", { title: taskItem.title, active: taskItem.active_question_count, required: taskItem.questions_per_attempt }) }}
-                  </option>
-                </select>
+                  :label="t('common.task')"
+                  :placeholder="item.topicDraft ? t('groupOverview.chooseTask') : t('groupOverview.chooseLessonFirst')"
+                  @open="refreshTaskOptions(item.topicDraft)"
+                />
               </div>
 
               <div class="schedule-topic-state">

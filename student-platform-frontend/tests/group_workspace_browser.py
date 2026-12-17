@@ -93,18 +93,38 @@ def check_group_workspace(page, base, group_id, empty_group_id, task_id, previou
     page.wait_for_load_state('networkidle')
     expect(page.locator('.schedule-editor-day.is-editing select').first).to_have_value(topic_draft)
     checks.append('group:topic-only-draft-across-components')
-    task_select = empty_day.get_by_role('combobox', name='Тест', exact=True)
-    expect(task_select.locator('option')).not_to_have_count(1)
-    task_select.select_option(str(task_id))
+    task_title = page.context.request.get(f'{base}/api/task/{task_id}/').json()['title']
+    task_select = empty_day.get_by_role('button', name='Тест', exact=True)
+    page.set_viewport_size({'width': 390, 'height': 1000})
+    task_select.click()
+    menu = page.get_by_role('listbox', name='Тест', exact=True)
+    expect(menu).to_be_visible()
+    option = menu.get_by_role('option', name=re.compile(r'^' + re.escape(task_title) + r' · '))
+    expect(option).to_have_attribute('aria-disabled', 'false')
+    assert menu.evaluate('''e => {
+        const r = e.getBoundingClientRect();
+        return e.parentElement === document.body && r.left >= 0 && r.right <= innerWidth &&
+            r.top >= 0 && r.bottom <= innerHeight;
+    }'''), 'The assignment dropdown must fit the mobile viewport without card clipping.'
+    menu.press('Escape')
+    expect(task_select).to_be_focused()
+    expect(menu).to_have_count(0)
+    task_select.click()
+    option.click()
+    expect(task_select).to_contain_text(task_title)
+    expect(menu).to_have_count(0)
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    checks.append('group:schedule-dropdown-mobile-selection-focus')
     tab('Состав')
     tab('Расписание')
-    expect(page.locator('.schedule-editor-day.is-editing select').last).to_have_value(str(task_id))
+    expect(page.locator('.schedule-editor-day.is-editing').get_by_role('button', name='Тест', exact=True)).to_contain_text(task_title)
     tab('Результаты')
     tab('Расписание')
-    expect(page.locator('.schedule-editor-day.is-editing select').last).to_have_value(str(task_id))
+    expect(page.locator('.schedule-editor-day.is-editing').get_by_role('button', name='Тест', exact=True)).to_contain_text(task_title)
     with page.expect_response(lambda response: '/topic-calendar/' in response.url and response.request.method == 'PATCH') as saved:
         page.locator('.schedule-editor-day.is-editing').get_by_role('button', name='Сохранить', exact=True).click()
     assert saved.value.status in [200, 201]
+    assert saved.value.request.post_data_json['task'] == task_id
     expect(page.locator('.schedule-panel [role="status"]')).to_be_visible()
     with page.expect_response(lambda response: '/topic-calendar/' in response.url and response.request.method == 'DELETE') as cleared:
         page.locator('.schedule-editor-day.is-editing').get_by_role('button', name='Очистить', exact=True).click()
