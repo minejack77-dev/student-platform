@@ -1,10 +1,13 @@
 <script setup>
 import { useI18n } from "vue-i18n";
+import WinterLights from "@/components/WinterLights.vue";
+import WinterNavLights from "@/components/WinterNavLights.vue";
 
 defineProps({
   items: { type: Array, required: true },
   activeKey: { type: String, default: null },
   roleLabel: { type: String, required: true },
+  winterSkin: Boolean,
 });
 const { t } = useI18n();
 const paths = {
@@ -19,7 +22,7 @@ const paths = {
 </script>
 
 <template>
-  <aside class="workspace-sidebar">
+  <aside class="workspace-sidebar" :class="{'seasonal-sidebar':winterSkin}">
     <router-link :to="items[0]?.to || '/'" class="sidebar-brand">
       <span class="brand-mark" aria-hidden="true">{{ t('app.brandMark') }}</span>
       <span>{{ t('app.brandTitle') }}<small>{{ roleLabel }}</small></span>
@@ -27,12 +30,15 @@ const paths = {
     <nav class="sidebar-nav" :aria-label="t('workstation.navigation')">
       <router-link v-for="item in items" :key="item.key" :to="item.to"
         class="sidebar-link" :class="{ 'is-active': activeKey === item.key }"
-        :aria-current="activeKey === item.key ? 'page' : undefined" aria-current-value="false">
+        :aria-current="activeKey === item.key ? 'page' : undefined" :aria-label="item.label" aria-current-value="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="paths[item.key]" /></svg>
-        <span>{{ item.label }}</span>
+        <span class="sidebar-label">{{ item.label }}</span>
+        <span v-if="item.key==='event'" class="sidebar-short">{{ t('workstation.nav.eventShort') }}</span>
       </router-link>
     </nav>
+    <WinterLights v-if="winterSkin" sidebar />
+    <WinterNavLights v-if="winterSkin" :items="items" :active-key="activeKey" />
   </aside>
 </template>
 
@@ -41,7 +47,9 @@ const paths = {
 .sidebar-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; padding: 0 8px 28px; }
 .sidebar-brand small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; background: var(--brand-blue); color: #fff; border-radius: 10px; font-size: 13px; }
-.sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar-short { display: none; }
+.seasonal-sidebar { overflow: hidden; }
+.sidebar-nav { position:relative;z-index:2;display: flex; flex-direction: column; gap: 4px; }
 .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: var(--nav-text); text-decoration: none; font-size: 15px; line-height: 1.4; min-height: 44px; }
 .sidebar-link svg { width: 18px; height: 18px; flex-shrink: 0; }
 .sidebar-link:hover { background: var(--nav-hover); color: var(--ink); }
@@ -55,5 +63,12 @@ const paths = {
   .sidebar-link span { overflow-wrap: anywhere; text-align: center; }
   .sidebar-link svg { width: 20px; height: 20px; }
   .sidebar-link.is-active { box-shadow: inset 0 -2px var(--brand-blue); }
+}
+@media(max-width:365px) {
+  .sidebar-nav:has(.sidebar-link:nth-child(5)) { gap: 2px; }
+  .sidebar-nav:has(.sidebar-link:nth-child(5)) .sidebar-link { flex: 1 0 auto; padding-inline: 1px; }
+  .sidebar-nav:has(.sidebar-link:nth-child(5)) .sidebar-link span { white-space:nowrap; overflow-wrap:normal; }
+  .sidebar-nav:has(.sidebar-link:nth-child(5)) .sidebar-link:has(.sidebar-short) .sidebar-label { display:none; }
+  .sidebar-nav:has(.sidebar-link:nth-child(5)) .sidebar-short { display:inline; }
 }
 </style>

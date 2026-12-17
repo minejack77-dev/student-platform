@@ -17,23 +17,23 @@ export const winterApi = {
   async patch(path, payload) { return (await axios.patch(base + path, payload)).data; },
 };
 export const statusLabel = (phase, tr) => ({
-  scheduled: tr("Запланировано", "Scheduled"), pending: tr("Ожидает активации", "Awaiting activation"),
+  scheduled: tr("Запланировано", "Scheduled"), pending: tr("Ожидает запуска", "Waiting to open"),
   active: tr("Идёт событие", "Active"), closed: tr("Завершено", "Closed"),
 }[phase] || phase);
 export function winterError(error, tr) {
   const code = error.response?.data?.code;
   const codes = {
     event_closed: ["Событие завершилось или ещё не началось.", "The event is closed or has not opened yet."],
-    attempt_limit: ["Лимит попыток исчерпан.", "No attempts remaining."],
-    already_restored: ["Этот фрагмент уже восстановлен.", "This piece has already been restored."],
+    attempt_limit: ["Попытки закончились.", "No attempts remaining."],
+    already_restored: ["Это задание уже сдано.", "You have already passed this task."],
     slot_taken: ["Место уже заняли. Выбери другое.", "That place has just been taken. Choose another one."],
     ornament_incomplete: ["Сначала собери игрушку.", "Complete your ornament first."],
     already_mounted: ["Игрушка уже на ёлке.", "Your ornament is already on the tree."],
     overlapping_event: ["В выбранной группе уже есть событие с пересекающимися датами.", "An event already overlaps these dates for this group."],
-    preview_has_issues: ["Проверьте список заданий и пороги перед запуском.", "Check tasks and thresholds before launch."],
+    preview_has_issues: ["Проверьте задания и условия зачёта.", "Check the tasks and pass requirements."],
     insufficient_questions: ["В задании недостаточно вопросов.", "There are not enough questions in the task."],
-    invalid_history: ["Проверьте период назначений.", "Check the assignment date range."],
-    history_must_precede_event: ["Период назначений должен закончиться до дня начала события.", "The assignment period must end before the event opens."],
+    invalid_history: ["Проверьте даты назначенных заданий.", "Check the assignment dates."],
+    history_must_precede_event: ["Последнее задание должно быть назначено до дня начала события.", "The last assignment must be scheduled before the event opens."],
     invalid_event_dates: ["Проверьте даты открытия и окончания.", "Check the opening and closing dates."],
     event_too_long: ["Событие может длиться не более 90 дней.", "Events may last up to 90 days."],
     confirm_unanswered: ["Остались вопросы без ответа.", "Some questions have not been answered."],

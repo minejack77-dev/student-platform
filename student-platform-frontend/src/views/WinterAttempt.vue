@@ -56,7 +56,7 @@ onBeforeUnmount(()=>clearTimeout(timer));
   <h1>{{attempt?.title||tr("Новогодний тест","Winter test")}}</h1>
   <div v-if="loading" role="status">{{tr("Загружаем тест…","Loading test…")}}</div><div v-if="error" class="alert alert-warning" role="alert">{{error}}</div>
   <template v-if="attempt&&!loading">
-   <div v-if="attempt.finished" class="winter-test-result"><h2>{{attempt.success?tr("Фрагмент восстановлен!","Piece restored!"):tr("Порог не достигнут","Pass mark not reached")}}</h2><strong>{{attempt.correct}} / {{attempt.questions.length}}</strong><p>{{tr("Проходной балл","Pass mark")}}: {{attempt.passing_threshold}}</p><button class="btn btn-primary" type="button" @click="leave">{{tr("Вернуться к событию","Back to event")}}</button></div>
+   <div v-if="attempt.finished" class="winter-test-result"><h2>{{attempt.success?tr("Тест сдан","Test passed"):tr("Тест не сдан","Test not passed")}}</h2><strong>{{attempt.correct}} / {{attempt.questions.length}}</strong><p>{{tr("Для сдачи","To pass")}}: {{attempt.passing_threshold}}</p><button class="btn btn-primary" type="button" @click="leave">{{tr("Вернуться к событию","Back to event")}}</button></div>
    <template v-else>
     <div class="winter-test-summary"><span>{{tr("Вопрос","Question")}} {{index+1}} / {{attempt.questions.length}}</span><span>{{tr("Ответов","Answered")}} {{count}} / {{attempt.questions.length}}</span></div>
     <div class="winter-test-card" v-if="current">

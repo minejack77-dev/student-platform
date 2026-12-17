@@ -42,3 +42,13 @@
 .winter-shell .app-main { padding-top: 24px; }
 @media (max-width: 800px) { .winter-shell .topbar-inner { min-height: 49px; padding: 3px 12px; } .winter-shell .account-trigger { min-height: 40px; } .winter-shell .app-main { padding: 9px 12px calc(75px + env(safe-area-inset-bottom)); } }
 @media (max-width: 800px) and (max-height:700px) { .winter-shell .topbar-inner{min-height:43px;padding:1px 10px} .winter-shell .account-trigger{min-height:39px} .winter-shell .app-main {padding-top:6px;padding-bottom:calc(69px + env(safe-area-inset-bottom));} }
+
+/* Temporary Lights reskin: the original layout and blue accent stay unchanged. */
+.winter-lights { --bg-0:#f8f6f1;--bg-1:#f5f0e8;--nav-bg:#f5f1e9;--line:#e4e0d9;--surface-muted:#f5f3ef;background:var(--bg-0); }
+.winter-lights .topbar{position:relative;isolation:isolate}
+.winter-lights .topbar-inner{position:relative;z-index:2}
+.winter-lights:not(.has-sidebar) .topbar :deep(.lights-header){left:290px;right:190px}
+@media(max-width:800px){
+ .winter-lights:not(.has-sidebar) .topbar :deep(.lights-header){left:0;right:0}
+ .winter-lights.winter-shell .topbar :deep(.lights-header){height:13px}
+}
