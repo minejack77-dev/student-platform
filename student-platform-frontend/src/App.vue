@@ -7,7 +7,11 @@ import { useI18n } from "vue-i18n";
 import { localeOptions, setAppLocale } from "@/i18n";
 import { useAuthStore } from "@/stores/auth";
 import AppSidebar from "@/components/AppSidebar.vue";
+import WinterLights from "@/components/WinterLights.vue";
 import { useWorkspaceNavigation } from "@/composables/useWorkspaceNavigation";
+
+// The event branch enables the temporary reskin; production builds can turn it off independently.
+const winterSkin=import.meta.env.VITE_WINTER_LIGHTS !== "false";
 
 const router = useRouter();
 const { t, locale } = useI18n();
@@ -68,11 +72,12 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'has-sidebar': isAuthenticated }">
+  <div class="app-shell" :class="{ 'has-sidebar': isAuthenticated, 'winter-shell': route.name === 'student-event', 'winter-lights':winterSkin }">
     <a class="skip-link" href="#workspace-main">{{ t('workstation.skip') }}</a>
-    <AppSidebar v-if="isAuthenticated" :items="navigationItems" :active-key="activeKey" :role-label="roleLabel" />
+    <AppSidebar v-if="isAuthenticated" :items="navigationItems" :active-key="activeKey" :role-label="roleLabel" :winter-skin="winterSkin" />
     <div class="workspace-body">
     <header class="topbar">
+      <WinterLights v-if="winterSkin" />
       <div class="topbar-inner">
         <router-link v-if="!isAuthenticated" class="brand-link" to="/">
           <div class="brand-glyph" aria-hidden="true">{{ t("app.brandMark") }}</div>

@@ -668,6 +668,8 @@ class GroupTeachingAssignment(models.Model):
 
 
 class GroupTopicSchedule(models.Model):
+    question_count_snapshot = models.PositiveSmallIntegerField(null=True, editable=False)
+    passing_threshold_snapshot = models.PositiveSmallIntegerField(null=True, editable=False)
     group = models.ForeignKey(
         Group,
         on_delete=models.CASCADE,
@@ -717,6 +719,12 @@ class GroupTopicSchedule(models.Model):
             self.topic = self.task.topic
         elif self.topic_id and not self.task_id:
             self.task = Task.get_default_for_topic(self.topic)
+        prior_task = None if self._state.adding else type(self).objects.filter(pk=self.pk).values_list("task_id", flat=True).first()
+        if self.task_id and (self._state.adding or prior_task != self.task_id):
+            self.question_count_snapshot = self.task.questions_per_attempt
+            self.passing_threshold_snapshot = self.task.passing_correct_answers
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"question_count_snapshot", "passing_threshold_snapshot"}
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -761,3 +769,6 @@ def complete_attempt(sender, instance, created, **kwargs):
 
     is_success = instance.correct_count() >= instance.passing_correct_answers()
     Attempt.objects.filter(pk=instance.pk).update(is_success=is_success)
+
+# Register event models with the learning app; ordinary attempt relations remain unchanged.
+from learning.event_models import WinterEvent, WinterGroup, WinterAssignment, WinterParticipant, WinterOutcome, WinterAttempt, WinterImageReference  # noqa: E402,F401

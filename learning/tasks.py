@@ -66,3 +66,9 @@ def send_user_push_task(user_id, payload, ttl=60):
     user = User.objects.filter(pk=user_id, is_active=True).first()
     if user:
         send_user_push(user=user, payload=payload, ttl=ttl)
+
+@shared_task
+def activate_winter_events():
+    from learning.event_models import WinterEvent
+    from learning.services.winter import due_events
+    due_events(WinterEvent.objects.all())

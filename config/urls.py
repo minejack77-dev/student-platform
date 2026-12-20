@@ -81,6 +81,7 @@ router.register(r"answer", learning_views.AnswerViewSet, basename="answer")
 urlpatterns = [
     path("api/analytics/options/", AnalyticsOptionsView.as_view(), name="analytics-options"),
     path("api/analytics/report/", AnalyticsReportView.as_view(), name="analytics-report"),
+    path("api/winter/", include("learning.event_urls")),
     path("admin/", admin.site.urls), path("api/", include(router.urls)),
 ]
 urlpatterns += [path(settings.MEDIA_URL.strip("/") + "/<path:path>", PrivateMediaView.as_view(), name="private-media")]

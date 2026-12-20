@@ -5,6 +5,9 @@ import { pinia } from "@/stores";
 
 const routes = [
   { name: "teacher-analytics", path: "/analytics", component: () => import("@/views/TeacherAnalytics.vue"), meta: { requiresAuth: true, roles: ["teacher"] } },
+  { name: "student-event", path: "/student/event", component: () => import("@/views/WinterEvent.vue"), meta: { requiresAuth: true, roles: ["student"] } },
+  { name: "teacher-event", path: "/events", component: () => import("@/views/WinterTeacher.vue"), meta: { requiresAuth: true, roles: ["teacher"] } },
+  { name: "winter-attempt", path: "/student/event/attempt/:id", props: true, component: () => import("@/views/WinterAttempt.vue"), meta: { requiresAuth: true, roles: ["student"] } },
   { name: 'task-create', path: '/materials/new', component: () => import('@/views/TaskCreate.vue'), meta: { requiresAuth: true, roles: ['teacher'] } },
   { name: 'task-workspace', path: '/task/:id', props: true, component: () => import('@/views/TaskWorkspace.vue'), meta: { requiresAuth: true, roles: ['teacher'] } },
   {

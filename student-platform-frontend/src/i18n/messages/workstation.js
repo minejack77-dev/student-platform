@@ -17,7 +17,7 @@ export const ruWorkstation = {
   navigation: "Основная навигация",
   workspace: "Кабинет",
   skip: "Перейти к содержимому",
-  nav: { groups: "Группы", materials: "Материалы", results: "Результаты", assignments: "Задания", schedule: "Расписание", notifications: "Уведомления" },
+  nav: { groups: "Группы", materials: "Материалы", results: "Результаты", assignments: "Задания", schedule: "Расписание", notifications: "Уведомления", event: "Новогодний квест", eventShort: "Квест" },
   description: {
     groups: "Учебные группы, назначения и состав.",
     materials: "Создавайте тесты и назначайте их группам.",
@@ -50,7 +50,7 @@ export const enWorkstation = {
   navigation: "Main navigation",
   workspace: "Workspace",
   skip: "Skip to content",
-  nav: { groups: "Groups", materials: "Materials", results: "Results", assignments: "Assignments", schedule: "Schedule", notifications: "Notifications" },
+  nav: { groups: "Groups", materials: "Materials", results: "Results", assignments: "Assignments", schedule: "Schedule", notifications: "Notifications", event: "Winter quest", eventShort: "Quest" },
   description: {
     groups: "Learning groups, assignments and members.",
     materials: "Create tests and assign them to your groups.",
