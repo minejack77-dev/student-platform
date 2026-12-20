@@ -34,6 +34,7 @@ const tabs = computed(() => [
   <nav class="page-tabs group-tabs" :aria-label="t('workstation.group.navigation')">
     <router-link v-for="tab in tabs" :key="tab.key" :to="{ name: tab.name, params: { id: props.id }, query: tab.query }"
       :aria-current="active === tab.key ? 'page' : undefined" aria-current-value="false">{{ tab.label }}</router-link>
+    <router-link :to="{ name: 'teacher-analytics', query: { group: String(id) } }">{{ t('analytics.title') }}</router-link>
     <router-link v-if="subjectId" :to="{ name: 'subject-detail', params: { id: subjectId }, query: { group: id } }">{{ t('ux.material') }}</router-link>
   </nav>
 </template>

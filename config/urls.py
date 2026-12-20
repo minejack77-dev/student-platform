@@ -28,6 +28,7 @@ from django.http import FileResponse, Http404
 from django.conf import settings
 from django.conf.urls.static import static
 from learning.media import PrivateMediaView
+from learning.analytics import AnalyticsOptionsView, AnalyticsReportView
 
 def serve_sw(request):
     sw_path = settings.BASE_DIR / "student-platform-frontend" / "dist" / "static" / "sw.js"
@@ -77,7 +78,11 @@ router.register(
 )
 router.register(r"answer", learning_views.AnswerViewSet, basename="answer")
 
-urlpatterns = [path("admin/", admin.site.urls), path("api/", include(router.urls))]
+urlpatterns = [
+    path("api/analytics/options/", AnalyticsOptionsView.as_view(), name="analytics-options"),
+    path("api/analytics/report/", AnalyticsReportView.as_view(), name="analytics-report"),
+    path("admin/", admin.site.urls), path("api/", include(router.urls)),
+]
 urlpatterns += [path(settings.MEDIA_URL.strip("/") + "/<path:path>", PrivateMediaView.as_view(), name="private-media")]
 
 urlpatterns += [

@@ -160,6 +160,11 @@ Attempt.submit = async (id, payload) => (await axios.post(`/api/attempt/${id}/su
 export let AttemptQuestion = apiConstructor("/api/attempt_question/");
 export let Answer = apiConstructor("/api/answer/");
 
+export const Analytics = {
+  options: async () => (await axios.get("/api/analytics/options/")).data,
+  report: async (params) => (await axios.get("/api/analytics/report/", { params })).data,
+};
+
 export const Auth = {
   async fetchCsrf() {
     await axios.get("/api/auth/csrf/");

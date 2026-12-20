@@ -4,6 +4,7 @@ import { useAuthStore } from "@/stores/auth";
 import { pinia } from "@/stores";
 
 const routes = [
+  { name: "teacher-analytics", path: "/analytics", component: () => import("@/views/TeacherAnalytics.vue"), meta: { requiresAuth: true, roles: ["teacher"] } },
   { name: 'task-create', path: '/materials/new', component: () => import('@/views/TaskCreate.vue'), meta: { requiresAuth: true, roles: ['teacher'] } },
   { name: 'task-workspace', path: '/task/:id', props: true, component: () => import('@/views/TaskWorkspace.vue'), meta: { requiresAuth: true, roles: ['teacher'] } },
   {

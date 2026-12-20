@@ -10,6 +10,7 @@ const { t } = useI18n();
 const paths = {
   groups: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   materials: "M4 4h6a2 2 0 0 1 2 2v15a3 3 0 0 0-3-3H4V4ZM20 4h-6a2 2 0 0 0-2 2v15a3 3 0 0 1 3-3h5V4Z",
+  analytics: "M4 20h16M6 15l4-5 4 3 5-8M16 5h3v3",
   results: "M4 20h16M7 16v-5M12 16V4M17 16V8",
   assignments: "M9 5H5v16h14V5h-4M9 3h6v4H9V3ZM8 12h8M8 16h5",
   schedule: "M4 5h16v16H4V5ZM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2",
