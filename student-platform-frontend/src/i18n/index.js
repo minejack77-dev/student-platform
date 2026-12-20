@@ -7,6 +7,7 @@ import { ruUx, enUx } from "./messages/ux";
 import { ruWorkstation, enWorkstation } from "./messages/workstation";
 
 import { ruAnalytics, enAnalytics } from "./messages/analytics";
+import { ruGuide, enGuide } from "./messages/interfaceGuide";
 import { ruMaterialsFlow, enMaterialsFlow } from "./messages/materialsFlow";
 
 const LOCALE_STORAGE_KEY = "student-platform-locale";
@@ -41,8 +42,8 @@ export const i18n = createI18n({
   locale: getInitialLocale(),
   fallbackLocale: DEFAULT_LOCALE,
   messages: {
-    en: { ...en, materialsFlow: enMaterialsFlow, ux: enUx, workstation: enWorkstation, analytics: enAnalytics },
-    ru: { ...ru, materialsFlow: ruMaterialsFlow, ux: ruUx, workstation: ruWorkstation, analytics: ruAnalytics },
+    en: { ...en, materialsFlow: enMaterialsFlow, ux: enUx, workstation: enWorkstation, analytics: enAnalytics, guide: enGuide },
+    ru: { ...ru, materialsFlow: ruMaterialsFlow, ux: ruUx, workstation: ruWorkstation, analytics: ruAnalytics, guide: ruGuide },
   },
 });
 

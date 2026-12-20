@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from copy import copy
 from rest_framework import serializers
 
-from accounts.models import Student, Teacher, User
+from accounts.models import INTERFACE_GUIDE_VERSION, Student, Teacher, User
 
 
 class AuthLoginSerializer(serializers.Serializer):
@@ -17,6 +17,7 @@ class AuthUserSerializer(serializers.ModelSerializer):
     student_id = serializers.SerializerMethodField(read_only=True)
     teacher_id = serializers.SerializerMethodField(read_only=True)
     is_authenticated = serializers.SerializerMethodField(read_only=True)
+    guide_pending = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -31,6 +32,7 @@ class AuthUserSerializer(serializers.ModelSerializer):
             "student_id",
             "teacher_id",
             "is_authenticated",
+            "guide_pending",
         )
         read_only_fields = fields # Не редактируем поля через этот класс
 
@@ -45,6 +47,9 @@ class AuthUserSerializer(serializers.ModelSerializer):
             return obj.teacher_profile.id
         except Teacher.DoesNotExist:
             return None
+
+    def get_guide_pending(self, obj):
+        return obj.interface_guide_version < INTERFACE_GUIDE_VERSION
 
     def get_is_authenticated(self, _obj):
         return True

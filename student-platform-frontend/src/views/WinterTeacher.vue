@@ -6,7 +6,7 @@ import { taskCount, passStatus } from "@/utils/winterCopy";
 import WinterStress from "@/components/WinterStress.vue";
 const {locale}=useI18n(),tr=(ru,en)=>locale.value==="en"?en:ru;
 const options=ref({subjects:[],time_zone:"Asia/Yekaterinburg"}),events=ref([]),detail=ref(null),student=ref(null),selectedGroup=ref(null),showForm=ref(false),loading=ref(true),busy=ref(false),error=ref(""),preview=ref(null),confirmLaunch=ref(false);
-const form=ref({subject_id:"",history_from:"2026-09-01",history_to:"2026-12-17",starts_at:"2026-12-18T09:00",ends_at:"2026-12-27T23:59",attempt_limit:null,groups:[]});
+const form=ref({subject_id:"",history_from:"2026-09-01",history_to:"2026-12-17",starts_at:"",ends_at:"",attempt_limit:null,groups:[]});
 const subject=computed(()=>options.value.subjects.find(s=>s.id===Number(form.value.subject_id)));
 const group=computed(()=>detail.value?.groups.find(g=>g.id===selectedGroup.value)||detail.value?.groups[0]);
 const hasIssues=computed(()=>preview.value?.groups.some(g=>g.issues.length));
@@ -15,7 +15,7 @@ let poll;
 watch(form,()=>{preview.value=null;confirmLaunch.value=false},{deep:true});
 function chooseGroup(id,enabled){if(enabled)form.value.groups.push({group_id:id,threshold:""});else form.value.groups=form.value.groups.filter(g=>g.group_id!==id)}
 function payload(){return {...form.value,subject_id:Number(form.value.subject_id),attempt_limit:form.value.attempt_limit===""||form.value.attempt_limit===null?null:Number(form.value.attempt_limit),groups:form.value.groups.map(g=>({group_id:g.group_id,threshold:Number(g.threshold)}))}}
-async function load(){loading.value=true;error.value="";try{[options.value,events.value]=await Promise.all([winterApi.get("options/"),winterApi.get("teacher/")]);if(events.value.length)await loadDetail(events.value[0].id);else showForm.value=true}catch(e){error.value=winterError(e,tr)}finally{loading.value=false}}
+async function load(){loading.value=true;error.value="";try{[options.value,events.value]=await Promise.all([winterApi.get("options/"),winterApi.get("teacher/")]);form.value.starts_at=options.value.starts_at;form.value.ends_at=options.value.ends_at;if(events.value.length)await loadDetail(events.value[0].id);else showForm.value=true}catch(e){error.value=winterError(e,tr)}finally{loading.value=false}}
 async function loadDetail(id,quiet=false){try{const result=await winterApi.get(`teacher/${id}/`);detail.value=result;if(!result.groups.some(g=>g.id===selectedGroup.value))selectedGroup.value=result.groups[0]?.id;if(!quiet)student.value=null}catch(e){if(!quiet)error.value=winterError(e,tr)}}
 async function runPreview(){if(!valid.value||busy.value)return;busy.value=true;error.value="";try{preview.value=await winterApi.post("teacher/preview/",payload())}catch(e){error.value=winterError(e,tr)}finally{busy.value=false}}
 async function launch(){if(!preview.value||hasIssues.value||!confirmLaunch.value||busy.value)return;busy.value=true;error.value="";try{const e=await winterApi.post("teacher/",payload());events.value=await winterApi.get("teacher/");showForm.value=false;preview.value=null;confirmLaunch.value=false;await loadDetail(e.id)}catch(e){error.value=winterError(e,tr)}finally{busy.value=false}}

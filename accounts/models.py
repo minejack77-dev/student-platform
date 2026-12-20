@@ -6,6 +6,9 @@ from django.dispatch import receiver
 from webpush.models import PushInformation
 
 
+INTERFACE_GUIDE_VERSION = 1
+
+
 class User(AbstractUser):
     class Role(models.TextChoices):
         STUDENT = "student", "Student"
@@ -17,6 +20,8 @@ class User(AbstractUser):
         default=Role.STUDENT,
         db_index=True,
     )
+
+    interface_guide_version = models.PositiveIntegerField(default=0, editable=False)
 
     def __str__(self) -> str:
         return self.username

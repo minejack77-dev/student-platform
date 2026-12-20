@@ -92,6 +92,7 @@ urlpatterns += [
     path("api/auth/csrf/", accounts_views.CsrfCookieView.as_view(), name="auth-csrf"),
     path("api/auth/login/", accounts_views.LoginView.as_view(), name="auth-login"),
     path("api/auth/logout/", accounts_views.LogoutView.as_view(), name="auth-logout"),
+    path("api/auth/interface-guide/", accounts_views.InterfaceGuideView.as_view(), name="interface-guide"),
     path(
         "api/auth/me/", accounts_views.MeView.as_view(), name="auth-me"
     ),  # Возвращает текущего пользователя

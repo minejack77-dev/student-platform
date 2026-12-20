@@ -7,6 +7,8 @@ import { useI18n } from "vue-i18n";
 import { localeOptions, setAppLocale } from "@/i18n";
 import { useAuthStore } from "@/stores/auth";
 import AppSidebar from "@/components/AppSidebar.vue";
+import InterfaceGuide from "@/components/InterfaceGuide.vue";
+import { Auth } from "@/api.js";
 import WinterLights from "@/components/WinterLights.vue";
 import { useWorkspaceNavigation } from "@/composables/useWorkspaceNavigation";
 
@@ -20,6 +22,29 @@ const { isAuthenticated, role, user } = storeToRefs(authStore);
 const { items: navigationItems, activeKey } = useWorkspaceNavigation(role);
 const logoutError = ref("");
 const route = useRoute();
+const guideOpen = ref(false);
+const canShowGuide = computed(() => route.meta.requiresAuth &&
+  !['attempt-detail', 'winter-attempt', 'student-event'].includes(route.name));
+let claimingUser = null;
+watch([user, () => route.name], async () => {
+  const currentUser = user.value;
+  if (!currentUser) { guideOpen.value = false; return; }
+  if (currentUser.guide_pending !== true || claimingUser === currentUser ||
+      !canShowGuide.value) return;
+  claimingUser = currentUser;
+  try {
+    const { show } = await Auth.claimGuide();
+    if (user.value === currentUser) {
+      user.value.guide_pending = false;
+      guideOpen.value = show;
+    }
+  } catch {
+    // Leave the guide pending so a later visit can retry without blocking study.
+  } finally {
+    if (claimingUser === currentUser) claimingUser = null;
+  }
+}, { immediate: true, flush: 'post' });
+watch(() => user.value?.id, () => { guideOpen.value = false; });
 const accountOpen = ref(false);
 const accountMenu = ref(null);
 const accountButton = ref(null);
@@ -72,6 +97,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
+  <InterfaceGuide v-if="guideOpen && isAuthenticated && canShowGuide" :role="role" @close="guideOpen = false" />
   <div class="app-shell" :class="{ 'has-sidebar': isAuthenticated, 'winter-shell': route.name === 'student-event', 'winter-lights':winterSkin }">
     <a class="skip-link" href="#workspace-main">{{ t('workstation.skip') }}</a>
     <AppSidebar v-if="isAuthenticated" :items="navigationItems" :active-key="activeKey" :role-label="roleLabel" :winter-skin="winterSkin" />

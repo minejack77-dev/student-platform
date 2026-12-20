@@ -15,7 +15,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.models import Student, Teacher, User
+from accounts.models import INTERFACE_GUIDE_VERSION, Student, Teacher, User
 from accounts.permissions import IsAccountAdministrator
 from accounts.push import PushSubscriptionSerializer, register_subscription, revoke_session_subscription
 from accounts.serializers import (
@@ -83,6 +83,17 @@ class MeView(APIView):
         return Response(
             AuthUserSerializer(request.user).data, status=status.HTTP_200_OK
         )
+
+
+class InterfaceGuideView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        # An atomic claim prevents two browsers showing the same release guide.
+        claimed = User.objects.filter(
+            pk=request.user.pk, interface_guide_version__lt=INTERFACE_GUIDE_VERSION,
+        ).update(interface_guide_version=INTERFACE_GUIDE_VERSION)
+        return Response({"show": bool(claimed)})
 
 
 class UserSetFilter(FilterSet):

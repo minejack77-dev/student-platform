@@ -40,15 +40,15 @@ def run():
         from django.contrib.staticfiles.handlers import StaticFilesHandler
         from django.db import connections
         from django.utils import timezone
-        from accounts.models import User, Teacher, Student
+        from accounts.models import INTERFACE_GUIDE_VERSION, User, Teacher, Student
         from learning.models import Subject, Topic, Task, Question, Choice, Group, GroupStudent, GroupTeachingAssignment, GroupTopicSchedule, Attempt, AttemptQuestion, Answer
         from playwright.sync_api import sync_playwright, expect
 
         call_command('migrate', verbosity=0, interactive=False)
         password = 'Synthetic-Workspace-Test42!'
-        teacher_user = User.objects.create_superuser(username='teacher_fixture', password=password, role='teacher')
+        teacher_user = User.objects.create_superuser(username='teacher_fixture', password=password, role='teacher', interface_guide_version=INTERFACE_GUIDE_VERSION)
         teacher = Teacher.objects.create(user=teacher_user)
-        student_user = User.objects.create_user(username='student_fixture', password=password, role='student')
+        student_user = User.objects.create_user(username='student_fixture', password=password, role='student', interface_guide_version=INTERFACE_GUIDE_VERSION)
         student, _ = Student.objects.get_or_create(user=student_user)
         extra_user = User.objects.create_user(username='new_member_fixture', password=password, role='student')
         Student.objects.get_or_create(user=extra_user)
@@ -121,7 +121,7 @@ def run():
 
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(channel='chrome', headless=True)
+                browser = playwright.chromium.launch(executable_path=os.getenv('CHROME_EXECUTABLE'), channel=None if os.getenv('CHROME_EXECUTABLE') else 'chrome', headless=True)
                 teacher_context, page = login(browser, teacher_user.username)
                 page.goto(base + '/')
                 expect(page.get_by_role('heading', level=1)).to_have_text('Группы')

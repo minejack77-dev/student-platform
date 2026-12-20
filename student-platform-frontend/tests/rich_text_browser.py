@@ -37,12 +37,12 @@ def run():
         from django.core.wsgi import get_wsgi_application
         from django.contrib.staticfiles.handlers import StaticFilesHandler
         from django.db import connections
-        from accounts.models import User, Teacher
+        from accounts.models import INTERFACE_GUIDE_VERSION, User, Teacher
         from learning.models import Subject, Topic, Task, Question
         from playwright.sync_api import sync_playwright
 
         call_command("migrate", verbosity=0, interactive=False)
-        user = User.objects.create_superuser(username="browser_security", password="Synthetic-Browser-Test42!", role="teacher")
+        user = User.objects.create_superuser(username="browser_security", password="Synthetic-Browser-Test42!", role="teacher", interface_guide_version=INTERFACE_GUIDE_VERSION)
         Teacher.objects.create(user=user)
         subject = Subject.objects.create(name="Browser security")
         topic = Topic.objects.create(subject=subject, title="Security lesson")
@@ -64,7 +64,7 @@ def run():
         base = f"http://127.0.0.1:{server.server_port}"
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(channel="chrome", headless=True)
+                browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_EXECUTABLE"), channel=None if os.getenv("CHROME_EXECUTABLE") else "chrome", headless=True)
                 context = browser.new_context(service_workers="block")
                 context.request.get(base + "/api/auth/csrf/")
                 csrf = next(c["value"] for c in context.cookies() if c["name"] == "csrftoken")

@@ -1,6 +1,6 @@
 """Authenticated API for the winter event. No ordinary attempt endpoints are changed."""
 import csv
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import PurePosixPath
 
 from django.core.files.storage import default_storage
@@ -75,9 +75,13 @@ class WinterOptionsView(APIView):
             Q(teaching_assignments__teacher=teacher) |
             Q(topics__group_topic_schedule_entries__teacher=teacher)
         ).distinct().order_by("name")
+        now = timezone.localtime().replace(tzinfo=None, second=0, microsecond=0)
+        starts = max(datetime(2026, 12, 18, 9), now + timedelta(minutes=15))
+        ends = max(datetime(2026, 12, 27, 23, 59), starts + timedelta(days=1))
         return Response({"subjects": [{"id": s.pk, "name": s.name,
             "groups": list(w.allowed_groups(teacher, s.pk).order_by("name").values("id","name"))}
-            for s in subjects], "time_zone": str(timezone.get_current_timezone())})
+            for s in subjects], "time_zone": str(timezone.get_current_timezone()),
+            "starts_at": starts.isoformat(timespec="minutes"), "ends_at": ends.isoformat(timespec="minutes")})
 
 
 class WinterTeacherView(APIView):
