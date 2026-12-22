@@ -134,3 +134,84 @@ class WinterEventTests(APITestCase):
         self.assertEqual(self.submit(a,self.correct).status_code,400)
         self.assertEqual(self.start(p,p["tasks"][1]).status_code,400)
         self.assertEqual(WinterAttempt.objects.get(pk=a["id"]).finished_at,None)
+
+    def test_teacher_grants_attempts_for_last_outstanding_task(self):
+        eid = self.launch(1)
+        p = self.participant(self.students[1])
+        for task in p["tasks"][:2]:
+            self.assertTrue(self.submit(self.start(p, task).data, self.correct).data["success"])
+        task = p["tasks"][2]
+        failed = self.start(p, task).data
+        self.assertFalse(self.submit(failed, self.wrong).data["success"])
+        previous = WinterAttempt.objects.values().get(pk=failed["id"])
+        self.assertEqual(self.start(p, task).data["code"], "attempt_limit")
+        p = self.participant(self.students[1])
+        self.assertEqual((p["score"], p["remaining"]), (2, 1))
+        self.assertFalse(p["tasks"][2]["can_start"])
+        url = f"/api/winter/teacher/{eid}/participants/{p['id']}/extra-attempts/"
+        payload = {"outcome_id": task["id"], "count": 2}
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 403)
+        self.client.force_authenticate(self.other_user)
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 404)
+        self.client.force_authenticate(self.teacher_user)
+        for count in (0, -1, 101, 1.5):
+            self.assertEqual(self.client.post(url, dict(payload, count=count), format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, dict(payload, outcome_id=p["tasks"][0]["id"]), format="json").status_code, 400)
+        foreign = WinterOutcome.objects.filter(participant__student=self.students[2]).first()
+        self.assertEqual(self.client.post(url, dict(payload, outcome_id=foreign.pk), format="json").status_code, 404)
+        response = self.client.post(url, payload, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["updated"], 1)
+        self.assertEqual(response.data["participant"]["score"], 2)
+        self.assertEqual(response.data["participant"]["tasks"][2]["attempt_limit"], 3)
+        self.assertEqual(response.data["participant"]["tasks"][2]["extra_attempts"], 2)
+        self.assertEqual(WinterEvent.objects.get(pk=eid).attempt_limit, 1)
+        self.assertEqual(WinterAttempt.objects.values().get(pk=failed["id"]), previous)
+        self.assertEqual(WinterOutcome.objects.get(pk=foreign.pk).extra_attempts, 0)
+        p = self.participant(self.students[1])
+        self.assertTrue(p["tasks"][2]["can_start"])
+        self.assertEqual(p["tasks"][2]["attempt_limit"], 3)
+        self.assertTrue(self.submit(self.start(p, task).data, self.correct).data["success"])
+        self.assertEqual(self.participant(self.students[1])["score"], 3)
+        self.assertEqual(self.start(p, task).status_code, 400)
+        self.assertEqual(Attempt.objects.count(), 5)
+
+    def test_grant_all_only_outstanding_and_active_limited_events(self):
+        eid = self.launch(1)
+        p = self.participant(self.students[1])
+        self.assertTrue(self.submit(self.start(p, p["tasks"][0]).data, self.correct).data["success"])
+        url = f"/api/winter/teacher/{eid}/participants/{p['id']}/extra-attempts/"
+        self.client.force_authenticate(self.teacher_user)
+        response = self.client.post(url, {"outcome_id": None, "count": 3}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["updated"], 2)
+        self.assertEqual([t["extra_attempts"] for t in response.data["participant"]["tasks"]], [0, 3, 3])
+        self.assertFalse(WinterOutcome.objects.exclude(participant_id=p["id"]).filter(extra_attempts__gt=0).exists())
+        WinterEvent.objects.filter(pk=eid).update(attempt_limit=None)
+        self.assertEqual(self.client.post(url, {"outcome_id": None, "count": 1}, format="json").data["code"], "unlimited_attempts")
+        WinterEvent.objects.filter(pk=eid).update(attempt_limit=1, ends_at=timezone.now()-timedelta(seconds=1))
+        self.assertEqual(self.client.post(url, {"outcome_id": None, "count": 1}, format="json").data["code"], "event_closed")
+
+    def test_admin_grant_attempts_action(self):
+        eid = self.launch(1)
+        p = self.participant(self.students[1])
+        task = p["tasks"][0]
+        a = self.start(p, task).data
+        self.assertFalse(self.submit(a, self.wrong).data["success"])
+        # Use a real Django session for admin permission and action dispatch.
+        self.client.force_authenticate(user=None)
+        admin = User.objects.create_superuser(username="winter_admin", password="synthetic-test-password")
+        self.client.force_login(admin)
+        url = "/admin/learning/winteroutcome/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        selection = {"action": "grant_attempts", "_selected_action": [str(task["id"])], "select_across": "0", "index": "0"}
+        response = self.client.post(url, selection)
+        self.assertContains(response, "Grant extra attempts")
+        self.assertEqual(WinterOutcome.objects.get(pk=task["id"]).extra_attempts, 0)
+        response = self.client.post(url, dict(selection, apply="Grant extra attempts", count=2), follow=True)
+        self.assertContains(response, "Extra attempts granted for 1 tasks")
+        self.assertEqual(WinterOutcome.objects.get(pk=task["id"]).extra_attempts, 2)
+        self.assertEqual(WinterAttempt.objects.filter(outcome_id=task["id"]).count(), 1)
+        self.assertEqual(WinterEvent.objects.get(pk=eid).attempt_limit, 1)
+        self.client.force_authenticate(self.students[1].user)
+        self.assertTrue(self.start(p, task).status_code == 200)

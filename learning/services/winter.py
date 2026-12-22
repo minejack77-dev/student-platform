@@ -3,7 +3,7 @@ import random
 import secrets
 
 from django.db import transaction
-from django.db.models import Q, Count
+from django.db.models import Q, Count, F
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError, PermissionDenied, NotFound
 from accounts.models import Teacher, Student
@@ -234,6 +234,43 @@ def counts(participant):
     return rows
 
 
+def task_attempt_limit(event, outcome):
+    """None means unlimited; otherwise the grant is specific to this outcome."""
+    return None if event.attempt_limit is None else event.attempt_limit + outcome.extra_attempts
+
+
+@transaction.atomic
+def grant_extra_attempts(participant_id, count, *, outcome_ids=None, event_id=None, teacher=None):
+    """Grant new attempts under the same participant lock as start/submit."""
+    if type(count) is not int or not 1 <= count <= 100:
+        error("invalid_extra_attempts")
+    qs = WinterParticipant.objects.select_related("event_group__event").select_for_update(of=("self",))
+    if event_id is not None:
+        qs = qs.filter(event_group__event_id=event_id)
+    if teacher is not None:
+        qs = qs.filter(event_group__event__teacher=teacher)
+    p = qs.filter(pk=participant_id).first()
+    if not p:
+        raise NotFound()
+    require_active(p)
+    if p.event_group.event.attempt_limit is None:
+        error("unlimited_attempts")
+
+    eligible = p.outcomes.exclude(original_state=WinterOutcome.Original.PASSED).filter(restored_at__isnull=True)
+    if outcome_ids is not None:
+        ids = set(outcome_ids)
+        if not ids or p.outcomes.filter(pk__in=ids).count() != len(ids):
+            raise NotFound()
+        eligible = eligible.filter(pk__in=ids)
+        if eligible.count() != len(ids):
+            error("already_restored")
+    if not eligible.exists():
+        error("no_outstanding_tasks")
+    if eligible.filter(extra_attempts__gt=2147483647-count).exists():
+        error("invalid_extra_attempts")
+    return eligible.update(extra_attempts=F("extra_attempts") + count)
+
+
 def participant_data(participant, include_tasks=True):
     eg = participant.event_group
     event = eg.event
@@ -246,8 +283,9 @@ def participant_data(participant, include_tasks=True):
             attempt_count=Count("attempts"), active_attempt_id=Count("attempts", filter=Q(attempts__finished_at__isnull=True)))
         data["tasks"] = [{"id": o.pk, "title": o.assignment.title, "date": o.assignment.scheduled_for.isoformat(),
             "original_state": o.original_state, "restored": o.restored_at is not None,
-            "attempts": o.attempt_count, "can_start": bool(event.phase == "active" and o.restored_at is None and (
-                o.active_attempt_id or event.attempt_limit is None or o.attempt_count < event.attempt_limit)),
+            "attempts": o.attempt_count, "attempt_limit": task_attempt_limit(event, o),
+            "extra_attempts": o.extra_attempts, "can_start": bool(event.phase == "active" and o.restored_at is None and (
+                o.active_attempt_id or task_attempt_limit(event, o) is None or o.attempt_count < task_attempt_limit(event, o))),
             "question_count": o.question_count, "passing_threshold": o.passing_threshold} for o in outcomes]
         data["tree"] = [{"slot": p.slot, "ornament": p.ornament_index, "mine": p.pk == participant.pk}
             for p in eg.participants.filter(slot__isnull=False).order_by("slot")]
@@ -292,7 +330,7 @@ def start_attempt(student, participant_id, outcome_id):
     current = o.attempts.filter(finished_at__isnull=True).first()
     if current:
         return current
-    limit = p.event_group.event.attempt_limit
+    limit = task_attempt_limit(p.event_group.event, o)
     if limit is not None and o.attempts.count() >= limit:
         error("attempt_limit")
     bank = combined_bank(o.assignment.bank, o.original_questions)

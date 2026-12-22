@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <p>Extra attempts will be added to each selected task. Existing attempts and results will not change.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <ul>
+      {% for outcome in rows %}
+        <li>{{ outcome.participant.student.user.get_full_name|default:outcome.participant.student.user.username }} — {{ outcome.assignment.title }} ({{ outcome.assignment.scheduled_for }})
+          <input type="hidden" name="_selected_action" value="{{ outcome.pk }}">
+        </li>
+      {% endfor %}
+    </ul>
+    <input type="hidden" name="action" value="grant_attempts">
+    <input type="hidden" name="select_across" value="0">
+    <input type="submit" name="apply" value="Grant extra attempts">
+    <a href="{% url 'admin:learning_winteroutcome_changelist' %}">Cancel</a>
+  </form>
+{% endblock %}

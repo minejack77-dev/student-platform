@@ -124,7 +124,7 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(timer);document.removeEven
           </template>
           <template v-else>
             <div class="winter-next" v-if="nextTask"><small>{{tr("Следующее задание","Next task")}}</small><h3 :title="nextTask.title">{{nextTask.title}}</h3><p>{{originalLabel(nextTask.original_state)}}</p></div>
-            <p v-else-if="data.remaining>0" class="winter-muted">{{active?tr("Попытки закончились","No attempts left"):tr("Событие завершено. Результаты сохранены.","The event is closed. Results are saved.")}}</p>
+            <p v-else-if="data.remaining>0" class="winter-muted">{{active?tr("Попытки закончились. Обратись к преподавателю.","No attempts left. Contact your teacher."):tr("Событие завершено. Результаты сохранены.","The event is closed. Results are saved.")}}</p>
             <button v-if="nextTask&&active" type="button" class="winter-primary" :disabled="busy||animate" @click="start(nextTask)">{{tr("Начать тест","Start test")}} <span aria-hidden="true">→</span></button>
           </template>
           <div class="winter-quick">
@@ -147,7 +147,7 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(timer);document.removeEven
             <div v-else-if="overlay==='tasks'" class="winter-dialog-body">
               <h2>{{tr("Мои задания","My tasks")}}</h2><div class="winter-filters"><button type="button" :class="{current:mode==='remaining'}" @click="mode='remaining'">{{tr("Осталось","Remaining")}} · {{pending.length}}</button><button type="button" :class="{current:mode==='completed'}" @click="mode='completed'">{{tr("Выполнено","Completed")}} · {{completeTasks.length}}</button></div>
               <div v-if="!tasks.length" class="winter-notice">{{tr("Нет заданий","No tasks")}}</div>
-              <article v-for="task in tasks" :key="task.id" class="winter-task-row"><div><b>{{task.title}}</b><small>{{dateText(task.date)}} · {{task.restored?tr("Сдано","Passed"):originalLabel(task.original_state)}}</small><small>{{tr("Попытки","Attempts")}}: {{task.attempts}} / {{data.event.attempt_limit??"∞"}}</small></div><button v-if="task.can_start&&!task.restored" class="winter-primary" type="button" :disabled="busy" @click="start(task)">{{tr("Начать","Start")}}</button></article>
+              <article v-for="task in tasks" :key="task.id" class="winter-task-row"><div><b>{{task.title}}</b><small>{{dateText(task.date)}} · {{task.restored?tr("Сдано","Passed"):originalLabel(task.original_state)}}</small><small>{{tr("Попытки","Attempts")}}: {{task.attempts}} / {{task.attempt_limit??"∞"}}</small></div><button v-if="task.can_start&&!task.restored" class="winter-primary" type="button" :disabled="busy" @click="start(task)">{{tr("Начать","Start")}}</button></article>
             </div>
             <div v-else class="winter-dialog-body"><h2>{{tr("Ёлка группы","Group tree")}}</h2><WinterTree :data="data" :selected="selected" full @select="selected=$event"/><button v-if="showTree&&active&&data.slot===null" class="winter-primary gold" type="button" :disabled="selected===null||busy" @click="place();closeOverlay()">{{tr("Повесить игрушку","Hang ornament")}}</button></div>
           </section>

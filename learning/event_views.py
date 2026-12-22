@@ -114,17 +114,42 @@ class WinterTeacherDetailView(APIView):
             for g in event.event_groups.all()]))
 
 
+def teacher_participant_data(p, event):
+    return dict(result_row(p), tasks=[{"id": o.pk, "title": o.assignment.title,
+            "attempt_limit": w.task_attempt_limit(event, o), "extra_attempts": o.extra_attempts,
+            "date": o.assignment.scheduled_for.isoformat(), "original_state": o.original_state,
+            "original_correct": o.original_correct, "restored": o.restored_at is not None,
+            "attempts": [{"id": a.pk, "started_at": a.started_at.isoformat(), "finished_at": a.finished_at.isoformat() if a.finished_at else None,
+                "correct": a.correct_count, "total": len(a.questions), "success": a.is_success} for a in o.attempts.all()]}
+            for o in p.outcomes.select_related("assignment").prefetch_related("attempts")])
+
+
 class WinterTeacherParticipantView(APIView):
     def get(self, request, event_id, participant_id):
         event = teacher_event(request, event_id)
         p = get_object_or_404(WinterParticipant.objects.select_related("student__user", "event_group"),
             pk=participant_id, event_group__event=event)
-        return Response(dict(result_row(p), tasks=[{"title": o.assignment.title,
-            "date": o.assignment.scheduled_for.isoformat(), "original_state": o.original_state,
-            "original_correct": o.original_correct, "restored": o.restored_at is not None,
-            "attempts": [{"id": a.pk, "started_at": a.started_at.isoformat(), "finished_at": a.finished_at.isoformat() if a.finished_at else None,
-                "correct": a.correct_count, "total": len(a.questions), "success": a.is_success} for a in o.attempts.all()]}
-            for o in p.outcomes.select_related("assignment").prefetch_related("attempts")]))
+        return Response(teacher_participant_data(p, event))
+
+
+class ExtraAttemptsSerializer(serializers.Serializer):
+    outcome_id = serializers.IntegerField(min_value=1, allow_null=True)
+    count = serializers.IntegerField(min_value=1, max_value=100)
+
+
+class WinterGrantAttemptsView(APIView):
+    def post(self, request, event_id, participant_id):
+        teacher = w.teacher_for(request.user)
+        serializer = ExtraAttemptsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        outcome_id = data["outcome_id"]
+        updated = w.grant_extra_attempts(participant_id, data["count"],
+            outcome_ids=[outcome_id] if outcome_id is not None else None,
+            event_id=event_id, teacher=teacher)
+        p = get_object_or_404(WinterParticipant.objects.select_related("student__user", "event_group__event"),
+            pk=participant_id, event_group__event_id=event_id, event_group__event__teacher=teacher)
+        return Response({"updated": updated, "participant": teacher_participant_data(p, p.event_group.event)})
 
 
 class WinterExportView(APIView):

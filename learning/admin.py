@@ -1,6 +1,10 @@
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Count
+from django.template.response import TemplateResponse
+from rest_framework.exceptions import APIException
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
@@ -22,6 +26,8 @@ from .models import (
     Unit,
     Workbook,
 )
+from .event_models import WinterOutcome
+from .services import winter
 from .services.question_import import import_questions_from_xls
 from .services.material_access import can_edit_material, OWNER_LOOKUPS
 from .permissions import can_manage_group
@@ -566,3 +572,96 @@ class GroupAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     autocomplete_fields = ("teacher",)
     inlines = (GroupStudentInline, GroupTeachingAssignmentInline)
+
+
+class WinterExtraAttemptsForm(forms.Form):
+    count = forms.IntegerField(min_value=1, max_value=100, initial=1, label="Extra attempts per selected task")
+
+
+@admin.register(WinterOutcome)
+class WinterOutcomeAdmin(admin.ModelAdmin):
+    """Superusers can grant attempts, but cannot edit historical results."""
+    list_display = ("student_name", "group_name", "event_name", "task_name", "original_state",
+                    "restored_at", "used_attempts", "effective_limit", "extra_attempts")
+    list_filter = ("participant__event_group__event", "participant__event_group__group", "original_state",
+                   ("restored_at", admin.EmptyFieldListFilter))
+    search_fields = ("participant__student__user__username", "participant__student__user__first_name",
+                     "participant__student__user__last_name", "assignment__title")
+    list_select_related = ("participant__student__user", "participant__event_group__event", "assignment")
+    fields = ("student_name", "group_name", "event_name", "task_name", "original_state", "original_correct",
+              "restored_at", "used_attempts", "effective_limit", "extra_attempts")
+    readonly_fields = fields
+    actions = ("grant_attempts",)
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(attempt_count=Count("attempts"))
+
+    @admin.display(description="Student")
+    def student_name(self, obj):
+        u = obj.participant.student.user
+        return u.get_full_name() or u.username
+
+    @admin.display(description="Group")
+    def group_name(self, obj):
+        return obj.participant.event_group.name
+
+    @admin.display(description="Event")
+    def event_name(self, obj):
+        e = obj.participant.event_group.event
+        return f"{e.subject_name} (#{e.pk})"
+
+    @admin.display(description="Task")
+    def task_name(self, obj):
+        return f"{obj.assignment.title} · {obj.assignment.scheduled_for}"
+
+    @admin.display(description="Used attempts", ordering="attempt_count")
+    def used_attempts(self, obj):
+        return obj.attempt_count
+
+    @admin.display(description="Attempt limit")
+    def effective_limit(self, obj):
+        limit = winter.task_attempt_limit(obj.participant.event_group.event, obj)
+        return limit if limit is not None else "Unlimited"
+
+    @admin.action(description="Grant extra attempts to selected tasks", permissions=["change"])
+    def grant_attempts(self, request, queryset):
+        if request.POST.get("select_across") == "1":
+            self.message_user(request, "Select specific tasks, not all search results.", messages.ERROR)
+            return
+        rows = list(queryset)
+        form = WinterExtraAttemptsForm(request.POST if "apply" in request.POST else None)
+        if "apply" in request.POST and form.is_valid():
+            grouped = {}
+            for o in rows:
+                grouped.setdefault(o.participant_id, []).append(o.pk)
+            try:
+                with transaction.atomic():
+                    for participant_id, ids in sorted(grouped.items()):
+                        winter.grant_extra_attempts(participant_id, form.cleaned_data["count"], outcome_ids=ids)
+                    for o in rows:
+                        self.log_change(request, o, f"Granted {form.cleaned_data['count']} extra winter attempts.")
+            except APIException:
+                self.message_user(request, "No attempts granted. Select only outstanding tasks in active events with a finite attempt limit.", messages.ERROR)
+                return
+            self.message_user(request, f"Extra attempts granted for {len(rows)} tasks.", messages.SUCCESS)
+            return
+        return TemplateResponse(request, "admin/learning/winteroutcome/grant_attempts.html", {
+            **self.admin_site.each_context(request),
+            "title": "Grant extra attempts", "opts": self.model._meta,
+            "rows": rows, "form": form,
+        })

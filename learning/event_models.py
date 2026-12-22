@@ -16,6 +16,9 @@ class WinterEvent(models.Model):
     frozen_at = models.DateTimeField(null=True, blank=True)
     activation_error = models.TextField(blank=True)
 
+    def __str__(self):
+        return f"{self.subject_name} · {self.starts_at:%Y-%m-%d} (#{self.pk})"
+
     @property
     def phase(self):
         now = timezone.now()
@@ -94,6 +97,7 @@ class WinterOutcome(models.Model):
     question_count = models.PositiveSmallIntegerField()
     passing_threshold = models.PositiveSmallIntegerField()
     restored_at = models.DateTimeField(null=True, blank=True)
+    extra_attempts = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         ordering = ["assignment__scheduled_for", "assignment_id"]

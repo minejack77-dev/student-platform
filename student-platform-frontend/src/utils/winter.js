@@ -25,6 +25,9 @@ export function winterError(error, tr) {
   const codes = {
     event_closed: ["Событие завершилось или ещё не началось.", "The event is closed or has not opened yet."],
     attempt_limit: ["Попытки закончились.", "No attempts remaining."],
+    unlimited_attempts: ["В этом событии число попыток не ограничено.", "Attempts are unlimited in this event."],
+    no_outstanding_tasks: ["У студента нет несданных заданий.", "This student has no outstanding tasks."],
+    invalid_extra_attempts: ["Укажите от 1 до 100 дополнительных попыток.", "Enter between 1 and 100 extra attempts."],
     already_restored: ["Это задание уже сдано.", "You have already passed this task."],
     slot_taken: ["Место уже заняли. Выбери другое.", "That place has just been taken. Choose another one."],
     ornament_incomplete: ["Сначала собери игрушку.", "Complete your ornament first."],
