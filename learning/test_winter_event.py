@@ -215,3 +215,78 @@ class WinterEventTests(APITestCase):
         self.assertEqual(WinterEvent.objects.get(pk=eid).attempt_limit, 1)
         self.client.force_authenticate(self.students[1].user)
         self.assertTrue(self.start(p, task).status_code == 200)
+
+    def test_reopen_event_preserving_snapshot_attempts_grants_and_tree(self):
+        eid = self.launch(2)
+        p0 = self.participant(self.students[0])
+        self.assertEqual(self.client.post(f"/api/winter/student/{p0['id']}/place/", {"slot": 0}, format="json").status_code, 200)
+        p = self.participant(self.students[1])
+        finished = self.start(p, p["tasks"][0]).data
+        self.assertTrue(self.submit(finished, self.correct).data["success"])
+        unfinished = self.start(p, p["tasks"][1]).data
+        w.grant_extra_attempts(p["id"], 2, outcome_ids=[p["tasks"][1]["id"]])
+        WinterEvent.objects.filter(pk=eid).update(ends_at=timezone.now()-timedelta(seconds=1))
+        self.assertEqual(self.submit(unfinished, self.correct).data["code"], "event_closed")
+        snapshot = WinterEvent.objects.values().get(pk=eid)
+        parts = list(WinterParticipant.objects.filter(event_group__event_id=eid).values())
+        outcomes = list(WinterOutcome.objects.filter(participant__event_group__event_id=eid).values())
+        attempts = list(WinterAttempt.objects.filter(outcome__participant__event_group__event_id=eid).values())
+        new_deadline = timezone.now()+timedelta(days=2)
+        url = f"/api/winter/teacher/{eid}/"
+        self.client.force_authenticate(self.teacher_user)
+        response = self.client.patch(url, {"ends_at": new_deadline.isoformat()}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["phase"], "active")
+        self.assertEqual(WinterEvent.objects.values().get(pk=eid), dict(snapshot, ends_at=new_deadline))
+        self.assertEqual(list(WinterParticipant.objects.filter(event_group__event_id=eid).values()), parts)
+        self.assertEqual(list(WinterOutcome.objects.filter(participant__event_group__event_id=eid).values()), outcomes)
+        self.assertEqual(list(WinterAttempt.objects.filter(outcome__participant__event_group__event_id=eid).values()), attempts)
+        p = self.participant(self.students[1])
+        self.assertEqual(p["score"], 1)
+        self.assertEqual(p["tasks"][1]["attempt_limit"], 4)
+        self.assertEqual(self.start(p, p["tasks"][1]).data["id"], unfinished["id"])
+        self.assertTrue(self.submit(unfinished, self.correct).data["success"])
+
+    def test_deadline_validation_permissions_and_overlap(self):
+        from learning.event_models import WinterGroup
+        eid = self.launch()
+        event = WinterEvent.objects.get(pk=eid)
+        url = f"/api/winter/teacher/{eid}/"
+        deadline = event.ends_at + timedelta(days=1)
+        payload = {"ends_at": deadline.isoformat()}
+        self.client.force_authenticate(self.other_user)
+        self.assertEqual(self.client.patch(url, payload, format="json").status_code, 404)
+        self.client.force_authenticate(self.students[1].user)
+        self.assertEqual(self.client.patch(url, payload, format="json").status_code, 403)
+        self.client.force_authenticate(self.teacher_user)
+        self.assertEqual(self.client.patch(url, {"ends_at": (timezone.now()-timedelta(minutes=1)).isoformat()}, format="json").data["code"], "invalid_event_deadline")
+        self.assertEqual(self.client.patch(url, {"ends_at": (event.starts_at+timedelta(days=91)).isoformat()}, format="json").data["code"], "event_too_long")
+        self.assertEqual(self.client.patch(url, {"ends_at": "not-a-date"}, format="json").status_code, 400)
+        later = WinterEvent.objects.create(teacher=self.teacher, subject=self.subject, subject_name=self.subject.name,
+            starts_at=event.ends_at, ends_at=event.ends_at+timedelta(days=2),
+            history_from=event.history_from, history_to=event.history_to)
+        WinterGroup.objects.create(event=later, group=self.group, name=self.group.name, threshold=2)
+        self.assertEqual(self.client.patch(url, payload, format="json").data["code"], "overlapping_event")
+        self.assertEqual(WinterEvent.objects.get(pk=eid).ends_at, event.ends_at)
+        shorter = event.ends_at-timedelta(days=1)
+        response = self.client.patch(url, {"ends_at": shorter.isoformat()}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(WinterEvent.objects.get(pk=eid).ends_at, shorter)
+
+    def test_admin_event_deadline_form(self):
+        eid = self.launch()
+        event = WinterEvent.objects.get(pk=eid)
+        self.client.force_authenticate(user=None)
+        admin = User.objects.create_superuser(username="winter_deadline_admin", password="synthetic-test-password")
+        self.client.force_login(admin)
+        url = f"/admin/learning/winterevent/{eid}/change/"
+        self.assertEqual(self.client.get("/admin/learning/winterevent/").status_code, 200)
+        self.assertContains(self.client.get(url), "Save deadline")
+        invalid = self.client.post(url, {"ends_at": "2000-01-01T00:00"})
+        self.assertContains(invalid, "Choose a deadline after the event start")
+        self.assertEqual(WinterEvent.objects.get(pk=eid).ends_at, event.ends_at)
+        deadline = timezone.localtime(event.ends_at+timedelta(days=1)).replace(second=0,microsecond=0)
+        response = self.client.post(url, {"ends_at": deadline.strftime("%Y-%m-%dT%H:%M")}, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Event deadline updated.")
+        self.assertEqual(WinterEvent.objects.get(pk=eid).ends_at, deadline)

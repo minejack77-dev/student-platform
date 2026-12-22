@@ -37,6 +37,7 @@ export function winterError(error, tr) {
     insufficient_questions: ["В задании недостаточно вопросов.", "There are not enough questions in the task."],
     invalid_history: ["Проверьте даты назначенных заданий.", "Check the assignment dates."],
     history_must_precede_event: ["Последнее задание должно быть назначено до дня начала события.", "The last assignment must be scheduled before the event opens."],
+    invalid_event_deadline: ["Окончание должно быть позже начала события и текущего времени.", "The deadline must be after the event start and the current time."],
     invalid_event_dates: ["Проверьте даты открытия и окончания.", "Check the opening and closing dates."],
     event_too_long: ["Событие может длиться не более 90 дней.", "Events may last up to 90 days."],
     confirm_unanswered: ["Остались вопросы без ответа.", "Some questions have not been answered."],

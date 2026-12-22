@@ -27,6 +27,7 @@ const countLabel=computed(()=>pieceCount(data.value?.restored, data.value?.debt,
 const remainingLabel=computed(()=>lang.value==="en"?taskCount(data.value?.remaining,lang.value,true)+" left to pass":"Осталось сдать "+taskCount(data.value?.remaining,lang.value,true));
 const courseStatus=computed(()=>passStatus(data.value?.score,data.value?.threshold,data.value?.event.phase,lang.value));
 const dateText=d=>new Intl.DateTimeFormat(lang.value==="en"?"en-GB":"ru-RU",{day:"numeric",month:"long",timeZone:"Asia/Yekaterinburg"}).format(new Date(d));
+const deadlineText=d=>new Intl.DateTimeFormat(lang.value==="en"?"en-GB":"ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:data.value?.event.time_zone||"Asia/Yekaterinburg"}).format(new Date(d));
 function originalLabel(state){return ({missed:tr("Пропущено","Missed"),failed:tr("Не сдано","Not passed"),incomplete:tr("Не завершено","Unfinished")})[state]||""}
 function openOverlay(which){
  previousFocus=document.activeElement;overlay.value=which;nextTick(()=>dialog.value?.focus());
@@ -104,7 +105,7 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(timer);document.removeEven
       <div class="winter-heading"><div>
         <div class="winter-muted">{{data.event.subject}} · {{data.group}}</div>
         <h1><WinterStress :text="tr('Свет сквозь Мо́рок','Glow Through the Gloom')"/></h1>
-      </div><div class="winter-date">{{active?tr("До окончания","Ends"):statusLabel(data.event.phase,tr)}}<b>{{dateText(data.event.ends_at)}}</b></div></div>
+      </div><div class="winter-date">{{active?tr("До окончания","Ends"):statusLabel(data.event.phase,tr)}}<b>{{deadlineText(data.event.ends_at)}}</b></div></div>
       <label v-if="list.length>1" class="winter-selector">{{tr("Группа и дисциплина","Group and course")}}<select :value="id" @change="switchParticipant($event.target.value)"><option v-for="p in list" :key="p.id" :value="p.id">{{p.event.subject}} · {{p.group}} · {{statusLabel(p.event.phase,tr)}}</option></select></label>
       <div class="winter-grid" :class="{completed:showTree}">
         <WinterTree v-if="showTree" :data="data" :selected="selected" @select="selected=$event"/>

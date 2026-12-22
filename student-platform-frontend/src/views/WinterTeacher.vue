@@ -17,7 +17,36 @@ const completed=computed(()=>student.value?.tasks.filter(t=>t.original_state==="
 const exhausted=t=>t.attempt_limit!==null&&t.attempts.length>=t.attempt_limit&&t.attempts.every(a=>a.finished_at);
 const canGrant=computed(()=>detail.value?.phase==="active"&&detail.value.attempt_limit!==null&&outstanding.value.length>0);
 const validGrant=computed(()=>canGrant.value&&outstanding.value.some(t=>String(t.id)===String(extraTarget.value)||extraTarget.value==="all")&&Number.isInteger(Number(extraCount.value))&&Number(extraCount.value)>=1&&Number(extraCount.value)<=100);
+const editingDeadline=ref(false),newDeadline=ref(""),savingDeadline=ref(false),deadlineError=ref(""),deadlineMessage=ref("");
 let poll,studentRequest=0,detailRequest=0;
+function resetDeadline(){
+ editingDeadline.value=false;newDeadline.value="";deadlineError.value="";deadlineMessage.value="";
+}
+function deadlineInput(value){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:options.value.time_zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value));
+ const p=Object.fromEntries(parts.map(({type,value})=>[type,value]));
+ return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+function openDeadline(){
+ newDeadline.value=deadlineInput(detail.value.ends_at);
+ deadlineError.value="";deadlineMessage.value="";editingDeadline.value=true;
+}
+async function saveDeadline(){
+ if(!newDeadline.value||savingDeadline.value)return;
+ const eventId=detail.value.id;
+ savingDeadline.value=true;deadlineError.value="";deadlineMessage.value="";
+ // Ignore any outstanding background refresh from before the mutation.
+ ++detailRequest;
+ try{
+  const result=await winterApi.patch(`teacher/${eventId}/`,{ends_at:newDeadline.value});
+  if(detail.value?.id!==eventId)return;
+  detail.value={...detail.value,...result};
+  events.value=events.value.map(e=>e.id===eventId?{...e,...result}:e);
+  editingDeadline.value=false;deadlineMessage.value=tr("Срок события изменён.","Event deadline updated.");
+  await loadDetail(eventId,true);
+ }catch(e){deadlineError.value=winterError(e,tr)}
+ finally{savingDeadline.value=false}
+}
 function resetGrant(){extraCount.value=1;extraTarget.value="";grantMessage.value="";grantError.value=""}
 function closeStudent(){studentRequest++;student.value=null;resetGrant()}
 function chooseDefaultTask(){extraTarget.value=String((outstanding.value.find(exhausted)||outstanding.value[0])?.id??"")}
@@ -28,11 +57,12 @@ function payload(){return {...form.value,subject_id:Number(form.value.subject_id
 async function load(){loading.value=true;error.value="";try{[options.value,events.value]=await Promise.all([winterApi.get("options/"),winterApi.get("teacher/")]);form.value.starts_at=options.value.starts_at;form.value.ends_at=options.value.ends_at;if(events.value.length)await loadDetail(events.value[0].id);else showForm.value=true}catch(e){error.value=winterError(e,tr)}finally{loading.value=false}}
 async function loadDetail(id,quiet=false){
  const token=quiet?detailRequest:++detailRequest;
- if(!quiet)closeStudent();
+ if(!quiet){closeStudent();resetDeadline()}
  try{
   const result=await winterApi.get(`teacher/${id}/`);
   if(token!==detailRequest||(quiet&&detail.value?.id!==id))return;
   detail.value=result;
+  events.value=events.value.map(e=>e.id===result.id?{...e,phase:result.phase,ends_at:result.ends_at}:e);
   if(!result.groups.some(g=>g.id===selectedGroup.value))selectedGroup.value=result.groups[0]?.id;
  }catch(e){if(!quiet&&token===detailRequest)error.value=winterError(e,tr)}
 }
@@ -67,11 +97,11 @@ async function grantAttempts(){
 function issueLabel(issue){return ({no_students:tr("В группе нет активных студентов","No active students in this group"),impossible_threshold:tr("Для зачёта указано больше заданий, чем назначено (","Pass requirement exceeds assigned tasks (")+issue.total+")",insufficient_questions:tr("Недостаточно вопросов: ","Insufficient questions: ")+issue.title+" ("+issue.available+"/"+issue.required+")"})[issue.code]||tr("Проверьте настройки группы","Check group settings")}
 const displayDate=value=>new Intl.DateTimeFormat(locale.value==="en"?"en-GB":"ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:options.value.time_zone}).format(new Date(value));
 const taskStatus=state=>({passed:tr("Сдано","Passed"),missed:tr("Пропущено","Missed"),failed:tr("Не сдано","Failed"),incomplete:tr("Не завершено","Unfinished")})[state]||state;
-onMounted(()=>{load();poll=setInterval(()=>{if(detail.value&&!showForm.value)loadDetail(detail.value.id,true)},15000)});onBeforeUnmount(()=>clearInterval(poll));
+onMounted(()=>{load();poll=setInterval(()=>{if(detail.value&&!showForm.value&&!savingDeadline.value)loadDetail(detail.value.id,true)},15000)});onBeforeUnmount(()=>clearInterval(poll));
 </script>
 <template>
  <section class="winter-teacher">
-  <header class="winter-teacher-heading"><div><h1><WinterStress :text="tr('Свет сквозь Мо́рок','Glow Through the Gloom')"/></h1><p>{{tr("Пересдачи за семестр","End-of-term retakes")}}</p></div><button v-if="!showForm" class="btn btn-primary" type="button" @click="showForm=true;closeStudent()">{{tr("Создать событие","Create event")}}</button><button v-else-if="events.length" class="btn btn-outline-secondary" type="button" @click="showForm=false">{{tr("К событиям","Back to events")}}</button></header>
+  <header class="winter-teacher-heading"><div><h1><WinterStress :text="tr('Свет сквозь Мо́рок','Glow Through the Gloom')"/></h1><p>{{tr("Пересдачи за семестр","End-of-term retakes")}}</p></div><button v-if="!showForm" class="btn btn-primary" type="button" @click="showForm=true;closeStudent();resetDeadline()" :disabled="savingDeadline">{{tr("Создать событие","Create event")}}</button><button v-else-if="events.length" class="btn btn-outline-secondary" type="button" @click="showForm=false">{{tr("К событиям","Back to events")}}</button></header>
   <div v-if="loading" role="status">{{tr("Загрузка…","Loading…")}}</div><p v-if="error" class="alert alert-warning" role="alert">{{error}}</p>
   <template v-if="!loading&&showForm">
    <div class="winter-teacher-grid">
@@ -105,7 +135,16 @@ onMounted(()=>{load();poll=setInterval(()=>{if(detail.value&&!showForm.value)loa
    </div>
   </template>
   <template v-if="!loading&&!showForm&&detail">
-   <div class="winter-teacher-card mb-3"><label>{{tr("Событие","Event")}}<select :value="detail.id" @change="loadDetail(Number($event.target.value))"><option v-for="event in events" :key="event.id" :value="event.id">{{event.subject}} · {{displayDate(event.starts_at)}} · {{statusLabel(event.phase,tr)}}</option></select></label><div class="winter-teacher-detail-head"><span>{{displayDate(detail.starts_at)}} — {{displayDate(detail.ends_at)}}</span><b>{{statusLabel(detail.phase,tr)}}</b></div><p v-if="detail.phase==='pending'" class="alert alert-warning">{{tr("Событие ещё не началось. Если время начала уже прошло, проверьте доступ к группам и банк вопросов.","The event has not opened. If its start time has passed, check group access and question banks.")}}</p><p v-else-if="detail.phase==='scheduled'" class="winter-teacher-muted">{{tr("В начале события система определит участников и их несданные задания.","The system will determine participants and outstanding tasks when the event opens.")}}</p></div>
+   <div class="winter-teacher-card mb-3"><label>{{tr("Событие","Event")}}<select :value="detail.id" :disabled="savingDeadline" @change="loadDetail(Number($event.target.value))"><option v-for="event in events" :key="event.id" :value="event.id">{{event.subject}} · {{displayDate(event.starts_at)}} · {{statusLabel(event.phase,tr)}}</option></select></label><div class="winter-teacher-detail-head"><span>{{displayDate(detail.starts_at)}} — {{displayDate(detail.ends_at)}}</span><b>{{statusLabel(detail.phase,tr)}}</b><button v-if="!editingDeadline" type="button" class="btn btn-outline-secondary btn-sm" @click="openDeadline">{{tr("Изменить срок","Change deadline")}}</button></div>
+    <form v-if="editingDeadline" class="winter-deadline-form" @submit.prevent="saveDeadline">
+     <label>{{tr("Новое окончание события","New event deadline")}}<input v-model="newDeadline" type="datetime-local" required :disabled="savingDeadline"></label>
+     <p class="winter-teacher-muted">{{tr("Часовой пояс","Time zone")}}: {{options.time_zone}} · {{tr("Для всех групп события","For all groups in the event")}}</p>
+     <p v-if="detail.phase==='closed'" class="winter-teacher-muted">{{tr("После сохранения событие снова откроется. Результаты останутся прежними.","Saving will reopen the event. Existing results will be preserved.")}}</p>
+     <div class="winter-deadline-actions"><button type="submit" class="btn btn-primary" :disabled="!newDeadline||savingDeadline">{{tr("Сохранить срок","Save deadline")}}</button><button type="button" class="btn btn-outline-secondary" :disabled="savingDeadline" @click="resetDeadline">{{tr("Отмена","Cancel")}}</button></div>
+     <p v-if="deadlineError" class="alert alert-warning mt-2" role="alert">{{deadlineError}}</p>
+    </form>
+    <p v-if="deadlineMessage" class="alert alert-success mt-2 mb-0" role="status">{{deadlineMessage}}</p>
+    <p v-if="detail.phase==='pending'" class="alert alert-warning">{{tr("Событие ещё не началось. Если время начала уже прошло, проверьте доступ к группам и банк вопросов.","The event has not opened. If its start time has passed, check group access and question banks.")}}</p><p v-else-if="detail.phase==='scheduled'" class="winter-teacher-muted">{{tr("В начале события система определит участников и их несданные задания.","The system will determine participants and outstanding tasks when the event opens.")}}</p></div>
    <div class="winter-teacher-card" v-if="group">
     <div class="winter-teacher-detail-head"><div><h2>{{tr("Результаты группы","Group results")}}</h2><p class="winter-teacher-muted">{{tr("Для зачёта","To pass")}}: {{taskCount(group.threshold,locale)}} · {{tr("Всего","Total")}}: {{group.assignments}}</p></div><select v-model="selectedGroup" :aria-label="tr('Группа','Group')" @change="closeStudent"><option v-for="g in detail.groups" :key="g.id" :value="g.id">{{g.name}}</option></select><a class="btn btn-outline-secondary btn-sm" :href="'/api/winter/teacher/'+detail.id+'/export/'">{{tr("Скачать ведомость","Download results")}}</a></div>
     <div class="winter-results-scroll"><table class="table"><thead><tr><th>{{tr("Студент","Student")}}</th><th>{{tr("До события","Before")}}</th><th>{{tr("В событии","Restored")}}</th><th>{{tr("Итого","Total")}}</th><th>{{detail.phase==="closed"?tr("Итог","Outcome"):tr("Зачёт (предварительно)","Provisional result")}}</th></tr></thead><tbody><tr v-for="row in group.rows" :key="row.id"><td><button type="button" class="winter-student-link" @click="openStudent(row.id)">{{row.name}}</button></td><td>{{row.before}}</td><td>{{row.restored}}</td><td>{{row.score}} / {{row.total}}</td><td><span :class="row.passed?'winter-pass':'winter-notyet'">{{passStatus(row.score,group.threshold,detail.phase,locale)}}</span></td></tr></tbody></table></div>
@@ -163,4 +202,7 @@ onMounted(()=>{load();poll=setInterval(()=>{if(detail.value&&!showForm.value)loa
 .winter-completed{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .winter-completed summary{cursor:pointer;font-weight:600;font-size:14px}
 @media(max-width:720px){.winter-grant-fields{grid-template-columns:minmax(0,1fr)}}
+.winter-deadline-form{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.winter-deadline-form label{max-width:320px}
+.winter-deadline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 </style>

@@ -5,7 +5,8 @@ from django.db import transaction
 from django.db.models import Count
 from django.template.response import TemplateResponse
 from rest_framework.exceptions import APIException
-from django.http import HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 
@@ -26,7 +27,7 @@ from .models import (
     Unit,
     Workbook,
 )
-from .event_models import WinterOutcome
+from .event_models import WinterEvent, WinterOutcome
 from .services import winter
 from .services.question_import import import_questions_from_xls
 from .services.material_access import can_edit_material, OWNER_LOOKUPS
@@ -664,4 +665,70 @@ class WinterOutcomeAdmin(admin.ModelAdmin):
             **self.admin_site.each_context(request),
             "title": "Grant extra attempts", "opts": self.model._meta,
             "rows": rows, "form": form,
+        })
+
+class WinterEventDeadlineForm(forms.Form):
+    ends_at = forms.DateTimeField(
+        label="Event deadline",
+        widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local", "step": "60"}),
+    )
+
+
+@admin.register(WinterEvent)
+class WinterEventAdmin(admin.ModelAdmin):
+    """Allow only a deadline change, never editing or deleting snapshots."""
+    list_display = ("subject_name", "teacher", "starts_at", "ends_at", "event_phase")
+    list_filter = ("teacher", "subject")
+    list_select_related = ("teacher__user", "subject")
+    search_fields = ("subject_name", "teacher__user__username", "event_groups__name")
+    actions = None
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Status")
+    def event_phase(self, obj):
+        return obj.phase.capitalize()
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+        event = self.get_object(request, object_id)
+        if event is None:
+            raise Http404
+        form = WinterEventDeadlineForm(
+            request.POST if request.method == "POST" else None,
+            initial={"ends_at": timezone.localtime(event.ends_at).replace(tzinfo=None)},
+        )
+        if request.method == "POST" and form.is_valid():
+            try:
+                updated = winter.change_event_deadline(event.pk, form.cleaned_data["ends_at"])
+            except APIException as exc:
+                code = str(exc.detail.get("code", "")) if isinstance(exc.detail, dict) else ""
+                form.add_error("ends_at", {
+                    "invalid_event_deadline": "Choose a deadline after the event start and the current time.",
+                    "event_too_long": "The full event duration cannot exceed 90 days.",
+                    "overlapping_event": "The new dates overlap another event for the same course and group.",
+                }.get(code, "Unable to change the deadline."))
+            else:
+                self.log_change(request, updated, f"Changed event deadline to {updated.ends_at.isoformat()}.")
+                self.message_user(request, "Event deadline updated.", messages.SUCCESS)
+                return HttpResponseRedirect(reverse("admin:learning_winterevent_change", args=[event.pk]))
+        return TemplateResponse(request, "admin/learning/winterevent/change_deadline.html", {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta, "title": "Change event deadline", "original": event,
+            "event": event, "groups": event.event_groups.all(), "form": form,
+            "time_zone": str(timezone.get_current_timezone()),
         })

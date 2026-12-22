@@ -1,6 +1,7 @@
 """Transactional winter event service. No writes to Attempt or Answer."""
 import random
 import secrets
+from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Q, Count, F
@@ -165,6 +166,39 @@ def create_event(teacher, data):
 
 
 @transaction.atomic
+def change_event_deadline(event_id, ends_at, *, teacher=None):
+    """Change only the deadline, using the same overlap lock as event creation."""
+    qs = WinterEvent.objects.filter(pk=event_id)
+    if teacher is not None:
+        qs = qs.filter(teacher=teacher)
+    owner_id = qs.values_list("teacher_id", flat=True).first()
+    if owner_id is None:
+        raise NotFound()
+    Teacher.objects.select_for_update().get(pk=owner_id)
+    event = qs.select_for_update().first()
+    if event is None:
+        raise NotFound()
+    if ends_at <= max(timezone.now(), event.starts_at):
+        error("invalid_event_deadline")
+    if ends_at - event.starts_at > timedelta(days=90):
+        error("event_too_long")
+    if WinterGroup.objects.filter(
+        event__teacher_id=owner_id, event__subject_id=event.subject_id,
+        group_id__in=event.event_groups.values("group_id"),
+        event__starts_at__lt=ends_at, event__ends_at__gt=event.starts_at,
+    ).exclude(event=event).exists():
+        error("overlapping_event")
+
+    event.ends_at = ends_at
+    event.save(update_fields=["ends_at"])
+    # Only an event which never opened needs activation. Frozen cohorts,
+    # snapshots, attempts, attempt grants and ornament slots stay untouched.
+    if event.frozen_at is None and event.starts_at <= timezone.now():
+        event = freeze_event(event.pk)
+    return event
+
+
+@transaction.atomic
 def freeze_event(event_id):
     event = WinterEvent.objects.select_for_update().get(pk=event_id)
     if event.frozen_at or event.starts_at > timezone.now():
@@ -221,7 +255,8 @@ def event_data(event):
     return {"id": event.pk, "subject_id": event.subject_id, "subject": event.subject_name,
         "history_from": event.history_from.isoformat(), "history_to": event.history_to.isoformat(),
         "starts_at": event.starts_at.isoformat(), "ends_at": event.ends_at.isoformat(),
-        "attempt_limit": event.attempt_limit, "phase": event.phase, "activation_error": event.activation_error}
+        "attempt_limit": event.attempt_limit, "phase": event.phase, "activation_error": event.activation_error,
+        "time_zone": str(timezone.get_current_timezone())}
 
 
 def counts(participant):

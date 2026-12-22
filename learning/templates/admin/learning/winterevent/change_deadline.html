@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> ›
+  <a href="{% url 'admin:learning_winterevent_changelist' %}">Winter events</a> ›
+  {{ original }}
+</div>
+{% endblock %}
+{% block content %}
+<h2>{{ event.subject_name }}</h2>
+<p>Teacher: {{ event.teacher }}</p>
+<p>Groups: {% for group in groups %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+<p>Starts: {{ event.starts_at|date:"d.m.Y H:i" }} · Current deadline: {{ event.ends_at|date:"d.m.Y H:i" }}</p>
+<p>Status: {{ event.phase|capfirst }} · Time zone: {{ time_zone }}</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p>Changing the deadline preserves all assignments, results, attempts and ornaments. A future deadline reopens a closed event.</p>
+  <div class="submit-row">
+    <input type="submit" value="Save deadline" class="default">
+    <a href="{% url 'admin:learning_winterevent_changelist' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

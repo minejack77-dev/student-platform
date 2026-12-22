@@ -105,6 +105,10 @@ class WinterPreviewView(APIView):
         return Response({"groups": w.preview(teacher, config(request))})
 
 
+class EventDeadlineSerializer(serializers.Serializer):
+    ends_at = serializers.DateTimeField()
+
+
 class WinterTeacherDetailView(APIView):
     def get(self, request, event_id):
         event = teacher_event(request, event_id)
@@ -112,6 +116,13 @@ class WinterTeacherDetailView(APIView):
             "participants": g.slot_count, "assignments": g.task_count,
             "rows": [result_row(p) for p in g.participants.select_related("student__user", "event_group")]}
             for g in event.event_groups.all()]))
+
+    def patch(self, request, event_id):
+        teacher = w.teacher_for(request.user)
+        serializer = EventDeadlineSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        event = w.change_event_deadline(event_id, serializer.validated_data["ends_at"], teacher=teacher)
+        return Response(w.event_data(event))
 
 
 def teacher_participant_data(p, event):
